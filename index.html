@@ -22,20 +22,12 @@
   @media (prefers-reduced-motion: reduce) { #bg i { animation-duration: 60s; } #bg b { animation-duration: calc(var(--d) * 2); } }
   /* --f: bir karakter satırının boyu */
   canvas { position: fixed; z-index: -1; pointer-events: none; }
-  /* iki büyük buket: sağdaki soldakinin aynadaki hâli */
-  .big { top: 50%; left: 27%; transform: translate(-50%, -50%); --f: min(.7vh, .5vw); width: calc(82.5 * var(--f)); height: calc(106 * var(--f)); }
-  .big.right { left: 73%; transform: translate(-50%, -50%) scaleX(-1); }
   .side { --f: min(.7vh, 1.04vw); width: calc(41.8 * var(--f)); height: calc(62 * var(--f)); left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: left 1.6s cubic-bezier(.2,.8,.3,1), top 1.6s cubic-bezier(.2,.8,.3,1), transform 1.6s, opacity .8s; }
   .side.on { left: var(--x); top: var(--y); transform: translate(-50%, -50%); opacity: 1; }
-  .uni { --f: min(.7vh, .44vw); width: calc(60.5 * var(--f)); height: calc(64 * var(--f)); }
-  .uni.flip.on { transform: translate(-50%, -50%) scaleX(-1); }
-  #rainbow { --f: min(.85vh, .48vw); width: calc(131 * var(--f)); height: calc(40 * var(--f)); left: 50%; top: 33%; transform: translateX(-50%); opacity: .85; }
+  #rainbow { left: 0; bottom: 0; width: 100vw; opacity: .9; }
+  #uni { --f: min(.55vh, .78vw); left: 0; top: 0; width: calc(60 * var(--f)); height: calc(64 * var(--f)); transform-origin: 53.6% 88%; }
   @media (max-aspect-ratio: 1/1) {
-    #rainbow { --f: .7vw; top: 9%; }
-    .big { top: 28%; left: 26%; --f: min(.42vh, .75vw); }
-    .big.right { left: 74%; }
     .side { --f: min(.48vh, 1.04vw); }
-    .uni { --f: min(.36vh, .72vw); }
     .side.on { left: var(--px); top: var(--py); }
   }
   /* sıvı cam: arkası bulanık, kenarda kırılan ışık, üstte parlama, üzerine gelince kayan yansıma */
@@ -51,7 +43,6 @@
   .glass:hover::after { transform: translateX(110%); }
   .glass:active { transform: scale(.97); }
   .glass:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-  #link { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); left: 1rem; z-index: 1; padding: .55rem .9rem; border-radius: 999px; font: 650 .8rem/1 system-ui, sans-serif; text-shadow: 0 1px 6px #0006; }
   #name { line-height: 0; padding: clamp(1.1rem, 2.2vw, 2.2rem) clamp(1.4rem, 2.8vw, 3rem); border-radius: clamp(26px, 3.2vw, 44px); corner-shape: squircle; }
   #name svg { width: min(18vw, 30vh, 360px); height: auto; fill: #fff; filter: drop-shadow(0 3px 12px #0007); }
   @media (max-aspect-ratio: 1/1) { #name svg { width: min(52vw, 360px); } }
@@ -61,21 +52,17 @@
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
-<a id="link" class="glass" href="https://ceylineasigim.xyz">diğer</a>
-<canvas id="rainbow" aria-hidden="true"></canvas>
-<canvas class="big" role="img" aria-label="Dönen beyaz zambak buketleri, koşan unicornlar ve gökkuşağı"></canvas>
-<canvas class="big right" aria-hidden="true"></canvas>
+<canvas id="rainbow" role="img" aria-label="Gökkuşağının üzerinde koşan unicorn ve dönen beyaz zambak buketleri"></canvas>
+<canvas id="uni" aria-hidden="true"></canvas>
 <button id="name" class="glass" type="button" aria-label="cekosh, Discord kullanıcı adını kopyala"><svg viewBox="23 -700 3224 711" aria-hidden="true"><path d="M281 10Q169 10 96 -61Q23 -132 23 -246Q23 -361 96 -433Q169 -505 281 -505Q368 -505 436 -461Q504 -417 520 -334L380 -294Q373 -326 348 -344Q323 -362 289 -362Q245 -362 216 -331Q187 -300 187 -247Q187 -195 216.5 -164Q246 -133 290 -133Q324 -133 348.5 -151Q373 -169 380 -202L520 -161Q504 -78 436 -34Q368 10 281 10ZM818 11Q704 11 629 -60.5Q554 -132 554 -247Q554 -361 628.5 -433Q703 -505 813 -505Q921 -505 992 -437.5Q1063 -370 1063 -260Q1063 -240 1060 -210H715Q723 -163 750.5 -139Q778 -115 817 -115Q850 -115 874 -131.5Q898 -148 904 -176L1043 -139Q1023 -65 961.5 -27Q900 11 818 11ZM720 -310H910Q904 -337 878.5 -357.5Q853 -378 814 -378Q744 -378 720 -310ZM1134 0V-700H1294V-324L1451 -495H1629L1464 -312L1647 0H1468L1354 -186L1294 -120V0ZM1932 10Q1817 10 1740 -61.5Q1663 -133 1663 -246Q1663 -361 1740 -433Q1817 -505 1932 -505Q2048 -505 2125 -433Q2202 -361 2202 -246Q2202 -133 2125 -61.5Q2048 10 1932 10ZM2038 -247Q2038 -301 2008 -331.5Q1978 -362 1932 -362Q1886 -362 1856.5 -331.5Q1827 -301 1827 -247Q1827 -194 1856.5 -163.5Q1886 -133 1932 -133Q1978 -133 2008 -163.5Q2038 -194 2038 -247ZM2250 -130 2383 -164Q2391 -141 2414.5 -128.5Q2438 -116 2467 -116Q2493 -116 2510.5 -125.5Q2528 -135 2528 -152Q2528 -167 2513.5 -174Q2499 -181 2469 -185Q2443 -188 2431.5 -190Q2420 -192 2392 -197.5Q2364 -203 2349 -209.5Q2334 -216 2311.5 -228.5Q2289 -241 2277.5 -256Q2266 -271 2257 -293.5Q2248 -316 2248 -343Q2248 -421 2308.5 -463Q2369 -505 2461 -505Q2541 -505 2598.5 -470Q2656 -435 2672 -366L2537 -331Q2531 -355 2508 -367Q2485 -379 2458 -379Q2412 -379 2412 -347Q2412 -322 2458 -314Q2462 -313 2488.5 -310Q2515 -307 2530.5 -304Q2546 -301 2574 -294Q2602 -287 2619.5 -276.5Q2637 -266 2655.5 -250.5Q2674 -235 2683 -211.5Q2692 -188 2692 -159Q2692 -80 2628 -35Q2564 10 2476 10Q2388 10 2327 -26Q2266 -62 2250 -130ZM3056 -505Q3140 -505 3193.5 -456Q3247 -407 3247 -319V0H3087V-270Q3087 -315 3065 -337.5Q3043 -360 3005 -360Q2967 -360 2944.5 -336Q2922 -312 2922 -266V0H2762V-700H2922V-454Q2971 -505 3056 -505Z"/></svg></button>
 <div id="toast" role="status"></div>
 <script>
 // Çizim motoru ayrı iş parçacığında (Worker) çalışır, sayfayı hiç bekletmez. Dönüş kapalı bir döngüdür:
 // her kare bir kez hesaplanıp saklanır, ilk turdan sonra yalnızca ekrana basılır.
-function engine(cvs, pace) {
+function engine(cvs, pace, BW, BH, thick) { // BW x BH: gökkuşağının karakter ızgarası, thick: şerit kalınlığı / yükseklik
 // Gerçek 3B: her parça noktalara bölünür, döndürülür, z-tamponuyla çizilir, ışığa göre karakter seçilir.
 let W, H, CX, CY, K, ST; const VS = .6, PI = Math.PI; // VS: dünya birimi -> satır (karakter 0.6 en / 1 boy), K: büyütme
 const view = (w, h, cx, cy, k) => { W = w; H = h; CX = cx; CY = cy; K = k; ST = 1 / k; }; // ST: örnekleme aralığı büyütmeyle sıklaşır, delik kalmasın
-const mainView = () => view(150, 106, 75, 54, 1.25);
-mainView();
 const RAMP = '.,-~:;=!*#$@';
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -218,39 +205,6 @@ function leaflet(b, d, L, Wd, hex, shape = 'oval', droop = .6, serr = 0) {
     }
   }
 }
-// yeşillikler
-function okaliptus(C, d, len, ph, z = 1) {
-  const S = tn('#6b8f7d');
-  for (let s = 0; s <= 1; s += .02) lineSplat(add(C, d, len * s), d, [1, 0, 0], S);
-  const [u, v] = basis(d);
-  for (let j = 0; j < 9; j++) {
-    const s = .08 + j * .105, p = add(C, d, len * s), sz = 2.4 * z * (1 - s * .55), a = j * 1.15 + ph;
-    for (const sg of [-1, 1]) leaflet(p, norm(add(add(u.map(x => x * Math.cos(a) * sg), v, Math.sin(a) * sg), d, .25)), sz * 1.6, sz * .8, '#8fb3a0', 'oval', .2);
-  }
-}
-function fern(C, d, len) {
-  const P = tn('#3f8a4a'), side = basis(d)[0];
-  for (let s = 0; s <= 1; s += .02) {
-    const p = add(add(C, d, len * s), [0, -s * s * len * .25, 0]), tg = norm(add(d, [0, -s * .5, 0]));
-    lineSplat(p, tg, side, P);
-    if (s < .06 || Math.round(s * 50) % 2) continue;
-    const ll = 5.5 * Math.sin(PI * Math.min(1, s * 1.05)) + .6;
-    for (const sg of [-1, 1]) { const dd = norm(add(tg.map(x => x * .45), side, sg)); for (let w = .15; w <= 1; w += .15) lineSplat(add(add(p, dd, ll * w), [0, -w * w * .8, 0]), dd, [0, 1, 0], P); }
-  }
-}
-function gypso(C, d, F, t) {
-  const top = add(C, d, 12), S = tn('#4f8a5c');
-  seg(C, top, S);
-  for (let j = 0; j < 6; j++) {
-    const from = add(C, d, 5 + j * 1.3), to = add(from, [(F.rv[j] - .5) * 8, 2 + F.rv[j + 6] * 4, (F.rv[j + 12] - .5) * 8]);
-    seg(from, to, S);
-    for (let m = 0; m < 5; m++) {
-      const p = add(to, [(F.rv[m + j] - .5) * 2.4, (F.rv[m + j + 20] - .5) * 2.4, (F.rv[m + j + 30] - .5) * 2.4]), vv = Math.sin(6 * t * SPIN + m + j);
-      splat(p[0], p[1], p[2], 0, 1, 0, tn('#f1f3f5'), null, vv > .5 ? '*' : vv > -.4 ? 'o' : '.', .4);
-    }
-  }
-}
-
 // ---------- zambak ----------
 // pal: yaprak, uç, damar
 const LILY = { R: 8.5, pals: [['#f8f9fa', '#ffffff', '#d3e2c4']], draw(F, C, n) {
@@ -260,20 +214,12 @@ const LILY = { R: 8.5, pals: [['#f8f9fa', '#ffffff', '#d3e2c4']], draw(F, C, n) 
     [{ type: 'stamens', count: 6, len: 1.05, up: 1, spread: .55, pal: '#c5e3a5', anther: '#8a3b12' }, { type: 'stamens', count: 1, len: 1.15, up: 1, spread: 0, pal: '#d8f5a2', anther: '#c5e3a5' }], F.r);
 } };
 
-// bukete eklenen yeşillikler
-const FILLERS = [
-  { draw: (F, C, n) => okaliptus(C, n, 18, F.r) },
-  { draw: (F, C, n) => fern(C, n, 22) },
-  { draw: (F, C, n, t) => gypso(C, n, F, t) },
-];
-
 // ---------- buket düzeni ve uçuş ----------
 const B = [0, -22, 0]; // bağlama noktası
-function slotFor(i, N, filler) {
+function slotFor(i, N) {
   const am = Math.min(.62, .12 + .11 * Math.sqrt(N));
   let th, al, L;
-  if (filler) { th = i * 2.4 + .9; al = Math.min(am + .1, .55); L = 44; }
-  else { const s = N === 1 ? 0 : Math.sqrt((i + .5) / N); th = i * GOLD + .7; al = .03 + am * s; L = 52 + 9 * (1 - s) + (i * 37 % 7) - 3; }
+  const s = N === 1 ? 0 : Math.sqrt((i + .5) / N); th = i * GOLD + .7; al = .03 + am * s; L = 52 + 9 * (1 - s) + (i * 37 % 7) - 3;
   const dir = [Math.sin(al) * Math.cos(th), Math.cos(al), Math.sin(al) * Math.sin(th)];
   // yüz dikeyden 45-65° dışa yatık: tam yukarı bakan çiçek yandan ince görünür; buket döndükçe yüzler sırayla kameraya gelir
   const be = .8 + al * .5, ph = al > .1 ? th : i * 2.1 + 1;
@@ -284,17 +230,9 @@ function makeFlower(key, sp) {
   const k = 5 + Math.floor(rv[8] * 3);
   return { key, sp, rv, pal: sp.pals[Math.floor(rv[0] * sp.pals.length)], R0: sp.R * (.88 + rv[1] * .24), rot: rv[2] * 2 * PI, o: .35 + rv[3] * .65,
     lens: rv.slice(20, 20 + k).map(x => .82 + x * .3), tight: 2 + rv[9] * 1.2, lens22: Array.from({ length: 22 }, (_, j) => .86 + rv[(j + 7) % 48] * .18),
-    e: 0, s0: add(B, [(rv[4] - .5) * 2, (rv[6] - .5) * 2, (rv[7] - .5) * 2]) };
+    s0: add(B, [(rv[4] - .5) * 2, (rv[6] - .5) * 2, (rv[7] - .5) * 2]) };
 }
-// büyük buket: 18 zambak, aralarında 6 yeşillik; sırayla uçarak gelir
-const flowers = Array.from({ length: 24 }, (_, i) => {
-  const g = i - 18, sp = g < 0 ? LILY : { ...FILLERS[g % 3], R: 5, pals: ['#4f8a5c'], bare: true };
-  return Object.assign(makeFlower(g < 0 ? 'zambak' + i : '_' + g, sp), { e: -i * .12, slot: slotFor(g < 0 ? i : g, 18, g >= 0) });
-});
-const ease = e => e < .5 ? 4 * e * e * e : 1 - (-2 * e + 2) ** 3 / 2;
-
 function stemLeaves(F, s0, ctrl, end) {
-  if (F.sp.bare) return;
   [.35, .6].forEach((s, j) => {
     const p = quad(s0, ctrl, end, s), tg = norm(quadD(s0, ctrl, end, s));
     const out = norm([p[0] + (F.rv[30 + j] - .5) * 8 || .3, 0, p[2] + (F.rv[32 + j] - .5) * 8 || .3]);
@@ -302,32 +240,24 @@ function stemLeaves(F, s0, ctrl, end) {
   });
 }
 
-function drawBouquet(flowers, t, dt) {
-  const S = [0, -90, 45]; // çiçekler buradan uçarak gelir
+function drawBouquet(flowers, t) {
   for (const F of flowers) {
-    F.e += dt * .9;
-    const e = ease(Math.max(0, Math.min(1, F.e)));
-    if (e <= 0) continue;
-    const { C: C1, n, dir, big } = F.slot, C = add(lerp(S, C1, e), [0, Math.sin(PI * e) * 16, 0]);
-    F.R = F.R0 * big * (.25 + .75 * e); F.r = F.rot + (1 - e) * 8;
-    const s0 = lerp(add(S, [0, -12, 0]), F.s0, e), end = add(C, n, -F.R * .3), ctrl = add(lerp(s0, end, .5), [dir[0] * 3, 0, dir[2] * 3]);
-    const SC = tn('#3f7d4e');
+    const { C, n, dir, big } = F.slot, s0 = F.s0, SC = tn('#3f7d4e');
+    F.R = F.R0 * big; F.r = F.rot;
+    const end = add(C, n, -F.R * .3), ctrl = add(lerp(s0, end, .5), [dir[0] * 3, 0, dir[2] * 3]);
     curId = ++idSeq * 256;
     for (let s = 0; s <= 1; s += .01) lineSplat(quad(s0, ctrl, end, s), quadD(s0, ctrl, end, s), norm([dir[0] + .01, 0, dir[2]]), SC);
-    if (e > .6) stemLeaves(F, s0, ctrl, end);
-    if (e > .97) { // bağın altında: aynı yönde aşağı uzar, kesik uçla biter
-      const dn = norm(quadD(s0, ctrl, end, 0)), cut = add(s0, dn, -(s0[1] + 64) / Math.max(dn[1], .4));
-      seg(s0, cut, SC);
-      splat(cut[0], cut[1], cut[2], 0, -1, 0, tn('#a3c49a'), null, 'o', .3);
-    }
-    amb = .27;
-    F.sp.draw(F, C, n, t);
-    amb = .15;
+    stemLeaves(F, s0, ctrl, end);
+    // bağın altında: aynı yönde aşağı uzar, kesik uçla biter
+    const dn = norm(quadD(s0, ctrl, end, 0)), cut = add(s0, dn, -(s0[1] + 64) / Math.max(dn[1], .4));
+    seg(s0, cut, SC);
+    splat(cut[0], cut[1], cut[2], 0, -1, 0, tn('#a3c49a'), null, 'o', .3);
+    amb = .27; F.sp.draw(F, C, n, t); amb = .15;
   }
 }
 
 // ---------- küçük buket: dördü de aynı kareleri farklı açıdan başlayarak kullanır ----------
-const small = Array.from({ length: 9 }, (_, i) => Object.assign(makeFlower('yan0-' + i, LILY), { e: 1, slot: slotFor(i, 9, false) }));
+const small = Array.from({ length: 9 }, (_, i) => Object.assign(makeFlower('yan0-' + i, LILY), { slot: slotFor(i, 9) }));
 
 // ---------- unicorn ----------
 const BOW = ['#ff5d6c', '#ff9d4d', '#ffe45c', '#62e07a', '#4cc3ff', '#6f7bff', '#c77dff'];
@@ -374,7 +304,7 @@ function unicorn(g) { // g: koşu evresi (radyan)
   });
 }
 
-// ---------- bağ ve kelebek ----------
+// ---------- bağ ----------
 const JUTE = tn('#a8834f'), LINEN = tn('#e6ddc9'), LINEND = bk('#e6ddc9');
 function tie(t) { // jüt ip sargısı, önde keten fiyonk, sallanan kuyruklar
   for (let a = 0; a < 2 * PI * 7; a += .06) {
@@ -394,22 +324,6 @@ function tie(t) { // jüt ip sargısı, önde keten fiyonk, sallanan kuyruklar
   for (let a = 0; a < 2 * PI; a += .2) for (let q = 0; q <= 1; q += .34)
     splat(1.3 * q * Math.cos(a), yb + .8 + 1.3 * q * Math.sin(a), rb + 2, q * Math.cos(a) * .6, q * Math.sin(a) * .6, 1, LINEN, LINEND, null, .5);
 }
-function butterfly(t) { // buketin çevresinde dolanır, kanatlarını çırpar
-  const ps = -2 * t * SPIN, c = [36 * Math.cos(ps), 46 + 7 * Math.sin(4 * t * SPIN), 36 * Math.sin(ps)];
-  const b = norm([Math.sin(ps), .2 * Math.cos(4 * t * SPIN), -Math.cos(ps)]), up = [0, 1, 0], side = norm(cross(b, up)), fl = .95 * Math.sin(39 * t * SPIN);
-  const WING = tn('#f2df6b'), WINGB = bk('#f2df6b'), SPOT = tn('#ff9f43');
-  for (const sg of [-1, 1]) {
-    const wd = [side[0] * sg * Math.cos(fl), side[1] * sg * Math.cos(fl) + Math.sin(fl), side[2] * sg * Math.cos(fl)], nrm = cross(b, wd);
-    for (let th = .1; th < PI; th += .1) for (let q = .15; q <= 1; q += .12) {
-      const len = (th < PI / 2 ? 3.6 : 2.6) * (1 - .25 * Math.abs(Math.cos(th * 2))), lx = Math.cos(th) * len * q, ly = Math.sin(th) * len * q;
-      splat(c[0] + b[0] * lx + wd[0] * ly, c[1] + b[1] * lx + wd[1] * ly, c[2] + b[2] * lx + wd[2] * ly, nrm[0], nrm[1], nrm[2], th > .6 && th < 1.2 && q > .45 && q < .7 ? SPOT : WING, WINGB);
-    }
-  }
-  for (let s = -1.4; s <= 1.4; s += .2) splat(c[0] + b[0] * s, c[1] + b[1] * s, c[2] + b[2] * s, 0, 1, 0, tn('#3d382b'), null, null, .3);
-}
-
-const stars = Array.from({ length: 55 }, () => [Math.floor(rnd() * W), Math.floor(rnd() * H), rnd() * 6]);
-let lastT = 0;
 function clear() {
   ch = new Array(W * H).fill(' '); col = new Array(W * H).fill(''); zb = new Float32Array(W * H).fill(-Infinity);
   idb = new Int32Array(W * H); dkb = new Array(W * H); idSeq = 0; curId = 0;
@@ -435,40 +349,34 @@ function pack() {
   for (let i = 0; i < W * H; i++) if (zb[i] !== -Infinity) out.push(i, GL.indexOf(ch[i]), colOf(col[i]));
   return Uint16Array.from(out);
 }
-function drawBig(t, dt) {
-  mainView(); clear(); aim(t);
-  amb = .15; drawBouquet(flowers, t, dt);
-  amb = .3; curId = ++idSeq * 256; tie(t); curId = ++idSeq * 256; butterfly(t);
-  outline(); return pack();
-}
 function drawSmall(t) {
   view(76, 62, 38, 31, .64); clear(); aim(t);
-  drawBouquet(small, t, 0);
+  drawBouquet(small, t);
   amb = .3; curId = ++idSeq * 256; tie(t);
   outline(); return pack();
 }
 function drawUni(k) { // k: 0..1 döngüdeki yer
   view(110, 64, 59, 35, 1.6); clear();
-  const T = -.15 + .5 * Math.sin(2 * PI * k); cT = Math.cos(T); sT = Math.sin(T); cA = Math.cos(.14); sA = Math.sin(.14);
+  const T = -.1 + .28 * Math.sin(2 * PI * k); cT = Math.cos(T); sT = Math.sin(T); cA = Math.cos(.14); sA = Math.sin(.14);
   amb = .32; unicorn(2 * PI * 8 * k); amb = .15;
   outline(); return pack();
 }
-// gökkuşağı: üzerinden ışık dalgası geçen yedi şerit, ayaklarda dağılarak biter
+// gökkuşağı: sol alt köşeden sağ alt köşeye parabol, üzerinden ışık dalgası geçen yedi şerit
 const bow = [];
-for (let y = 0; y < 40; y++) for (let x = 0; x < 240; x++) {
-  const nx = (x - 119.5) / 120, ny = (39.5 - y) / 40, d = Math.hypot(nx, ny), q = (1 - d) / .28 * 7, h = Math.random();
-  if (q >= 0 && q < 7 && h < ny * 3 + .1) bow.push([y * 240 + x, q | 0, Math.atan2(ny, nx), h]);
+for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+  const u = (x + .5) / BW * 2 - 1, slope = 4 * BH * CH * u / (BW * CW), v = 1 - u * u - (BH - y - .5) / BH, q = v / Math.hypot(1, slope) / thick * 7;
+  if (q >= 0 && q < 7) bow.push([y * BW + x, q | 0, u, Math.random()]);
 }
 const bowC = BOW.map(h => t5(tn(h)).map(c => rgb[colOf(c)]));
 function drawBow(px, t) {
   for (const [i, q, a, h] of bow) {
-    const l = Math.min(.99, Math.max(0, .5 + .36 * Math.sin(a * 7 - t * 1.6 + q * .35) + (h - .5) * .25));
-    put(px, 240, i, l * 12 | 0, bowC[q][Math.min(4, 1 + l * 3.4 | 0)]);
+    const l = Math.min(.99, Math.max(0, .5 + .36 * Math.sin(a * 9 - t * 1.6 + q * .35) + (h - .5) * .25));
+    put(px, BW, i, l * 12 | 0, bowC[q][Math.min(4, 1 + l * 3.4 | 0)]);
   }
 }
 // karakterlerin piksel maskeleri bir kez çıkarılır, sonra doğrudan piksel yazılır
-// tuvaller: 2 büyük buket, 4 küçük buket, 2 unicorn, gökkuşağı
-const SZ = [[150, 106], [150, 106], [76, 62], [76, 62], [76, 62], [76, 62], [110, 64], [110, 64], [240, 40]];
+// tuvaller: 4 buket, unicorn, gökkuşağı
+const SZ = [[76, 62], [76, 62], [76, 62], [76, 62], [110, 64], [BW, BH]];
 const ctx = cvs.map((c, i) => { c.width = CW * SZ[i][0]; c.height = CH * SZ[i][1]; return c.getContext('2d', { willReadFrequently: true }); });
 const mask = (() => {
   const g = ctx[0]; g.font = '700 11px ui-monospace, Consolas, Menlo, monospace'; g.textAlign = 'center'; g.fillStyle = '#fff';
@@ -476,38 +384,25 @@ const mask = (() => {
     const d = g.getImageData(0, 0, CW, CH).data, m = []; for (let k = 0; k < CW * CH; k++) if (d[k * 4 + 3] > 20) m.push(k % CW, k / CW | 0, d[k * 4 + 3]); return m; });
 })();
 const sheet = i => { const im = ctx[i].createImageData(ctx[i].canvas.width, ctx[i].canvas.height); return { im, px: new Uint32Array(im.data.buffer) }; };
-const bigS = sheet(0), smallS = sheet(2), uniS = sheet(6), bowS = sheet(8);
+const smallS = sheet(0), uniS = sheet(4), bowS = sheet(5);
 function put(px, w, i, g, c) {
   const o = (i / w | 0) * CH * w * CW + i % w * CW, m = mask[g];
   for (let k = 0; k < m.length; k += 3) px[o + m[k + 1] * w * CW + m[k]] = m[k + 2] << 24 | c;
 }
 function cells(px, w, F) { for (let k = 0; k < F.length; k += 3) put(px, w, F[k], F[k + 1], rgb[F[k + 2]]); }
 
-const NB = 480, NS = 240, NU = 240, uniC = new Array(NU), bigC = new Array(NB), smallC = new Array(NS), shown = [];
+const NS = 240, NU = 240, uniC = new Array(NU), smallC = new Array(NS), shown = [];
 let tick = 0;
-const cDim = rgb[colOf('#34324a')], cLit = rgb[colOf('#8b88a8')], gl = c => GL.indexOf(c);
 function frame(t) {
-  const dt = Math.max(0, Math.min(.1, t - lastT)); lastT = t;
-  const turn = t / TURN % 1, landed = flowers.every(F => F.e >= 1), f = turn * NB | 0;
-  let F = landed && bigC[f];
-  if (!F) { F = drawBig(f / NB * TURN, dt); if (landed) bigC[f] = F; }
-  bigS.px.fill(0);
-  for (const [x, y, ph] of stars) { const v = Math.sin(t * 1.5 + ph); if (v > -.2) put(bigS.px, 150, y * 150 + x, gl(v > .85 ? '*' : v > .4 ? '+' : '.'), v > .6 ? cLit : cDim); }
-  cells(bigS.px, 150, F);
-  ctx[0].putImageData(bigS.im, 0, 0); ctx[1].putImageData(bigS.im, 0, 0);
-  const k = turn * 2 % 1;
-  for (const u of [0, 1]) {
-    const n = (k * NU + u * NU * .4 | 0) % NU;
-    if (u && !uniC[n]) continue; // ikincisi, birincinin hazırladığı kareleri kullanır
-    uniS.px.fill(0); cells(uniS.px, 110, uniC[n] ||= drawUni(n / NU)); ctx[6 + u].putImageData(uniS.im, 0, 0);
-  }
-  if (tick++ % 3 === 0) { bowS.px.fill(0); drawBow(bowS.px, t); ctx[8].putImageData(bowS.im, 0, 0); }
+  const turn = t / TURN % 1, n = turn * 2 % 1 * NU | 0;
+  uniS.px.fill(0); cells(uniS.px, 110, uniC[n] ||= drawUni(n / NU)); ctx[4].putImageData(uniS.im, 0, 0);
+  if (tick++ % 3 === 0) { bowS.px.fill(0); drawBow(bowS.px, t); ctx[5].putImageData(bowS.im, 0, 0); }
   let made = false; // karede en çok bir yeni küçük kare hesaplanır
   for (let b = 0; b < 4; b++) {
     const n = (turn * NS + b * NS / 4 | 0) % NS;
     if (shown[b] === n) continue;
     if (!smallC[n]) { if (made) continue; made = true; smallC[n] = drawSmall(n / NS * TURN); }
-    shown[b] = n; smallS.px.fill(0); cells(smallS.px, 76, smallC[n]); ctx[b + 2].putImageData(smallS.im, 0, 0);
+    shown[b] = n; smallS.px.fill(0); cells(smallS.px, 76, smallC[n]); ctx[b].putImageData(smallS.im, 0, 0);
   }
 }
 let paused = false;
@@ -517,25 +412,50 @@ return v => { paused = v; };
 }
 
 // ---------- sahne ----------
-// küçük buketlerin yeri: [x, y] yatay ekran, [x, y] dikey ekran (yüzde)
-const sides = [[8, 25, 18, 68], [92, 25, 82, 68], [8, 76, 18, 89], [92, 76, 82, 89], [50, 20, 50, 66], [50, 80, 50, 86]].map(([x, y, px, py], b) => {
+// buketlerin yeri: [x, y] yatay ekran, [x, y] dikey ekran (yüzde)
+const sides = [[10, 27, 20, 13], [90, 27, 80, 13], [31, 74, 35, 32], [69, 74, 65, 32]].map(([x, y, px, py], b) => {
   const el = document.createElement('canvas');
-  el.className = b < 4 ? 'side' : b < 5 ? 'side uni' : 'side uni flip'; // son ikisi unicorn
+  el.className = 'side';
   el.ariaHidden = 'true'; el.style.transitionDelay = b * .15 + 's';
   for (const [k, v] of Object.entries({ x, y, px, py })) el.style.setProperty('--' + k, v + '%');
   document.body.append(el);
   return el;
 });
-setTimeout(() => sides.forEach(el => el.classList.add('on')), 2600); // önce büyük buketler toplansın
+setTimeout(() => sides.forEach(el => el.classList.add('on')), 300);
 // ponytail: "hareketi azalt" açık olsa da canlandırılıyor (sayfanın tek amacı bu); sadece yavaşlatılıyor
-const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1, cvs = [...document.querySelectorAll('.big'), ...sides, document.getElementById('rainbow')];
+const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1, uni = document.getElementById('uni'), rainbow = document.getElementById('rainbow'), cvs = [...sides, uni, rainbow];
+
+// gökkuşağının yüksekliği; dikey ekranda unicorn ismin altından geçsin diye alçak
+const arch = () => innerWidth < innerHeight ? innerHeight * .26 : Math.min(innerHeight * .7, innerWidth * .6);
+// unicorn aynı parabol üzerinde sabit hızla gider, uçta döner, geri gelir
+let run;
+function track() {
+  const w = innerWidth, h = arch(), N = 60, pts = [], keys = [], ox = uni.offsetWidth * .536, oy = uni.offsetHeight * .88;
+  rainbow.style.height = h + 'px';
+  let len = 0;
+  for (let i = 0; i <= 600; i++) { // yol uzunluğuna göre eşit adımlar
+    const x = w * (.05 + .9 * i / 600), u = x / w * 2 - 1, y = innerHeight - h * (1 - u * u), q = pts.at(-1);
+    if (q) len += Math.hypot(x - q.x, y - q.y);
+    pts.push({ x, y, len, deg: Math.max(-46, Math.min(46, Math.atan(4 * h * u / w) * 180 / PI)) });
+  }
+  const at = (k, dir, offset) => { const { x, y, deg } = pts.find(p => p.len >= k * len - .01); keys.push({ offset, transform: `translate(${x - ox}px, ${y - oy + h * .012}px) rotate(${deg}deg) scaleX(${dir})` }); };
+  for (let i = 0; i <= N; i++) at(i / N, 1, i / N * .47);
+  for (let i = 0; i <= N; i++) at(1 - i / N, -1, .5 + i / N * .47);
+  at(0, 1, 1);
+  const now = run?.currentTime ?? 0;
+  run?.cancel(); run = uni.animate(keys, { duration: 26000 / pace, iterations: Infinity }); run.currentTime = now;
+}
+const PI = Math.PI;
+track(); addEventListener('resize', track);
+// ponytail: karakter ızgarası açılıştaki ekrana göre; pencere sonradan çok değişirse harfler esner, yenileyince düzelir
+const cell = Math.max(5, innerHeight * .011), grid = [Math.round(innerWidth / cell * 11 / 6), Math.round(arch() / cell), Math.min(innerHeight * .11, innerWidth * .13) / arch()];
 let pause;
 if (window.OffscreenCanvas && cvs[0].transferControlToOffscreen) {
   const off = cvs.map(c => c.transferControlToOffscreen());
-  const w = new Worker(URL.createObjectURL(new Blob([`${engine}\nlet p; onmessage = e => { if (e.data.cvs) p = engine(e.data.cvs, e.data.pace); else p(e.data.hidden); };`], { type: 'text/javascript' })));
-  w.postMessage({ cvs: off, pace }, off);
+  const w = new Worker(URL.createObjectURL(new Blob([`${engine}\nlet p; onmessage = e => { if (e.data.cvs) p = engine(e.data.cvs, e.data.pace, ...e.data.grid); else p(e.data.hidden); };`], { type: 'text/javascript' })));
+  w.postMessage({ cvs: off, pace, grid }, off);
   pause = hidden => w.postMessage({ hidden });
-} else pause = engine(cvs, pace); // eski tarayıcı: aynı motor sayfada çalışır
+} else pause = engine(cvs, pace, ...grid); // eski tarayıcı: aynı motor sayfada çalışır
 document.addEventListener('visibilitychange', () => pause(document.hidden));
 
 // ---------- arka planda süzülen taç yaprakları ----------
