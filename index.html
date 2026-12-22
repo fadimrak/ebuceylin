@@ -9,7 +9,17 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💐</text></svg>">
 <style>
   html, body { height: 100%; margin: 0; }
-  body { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 35%, #1d1a33, #0b0c14 70%); overflow: hidden; }
+  body { display: grid; place-items: center; background: #0b0c14; overflow: hidden; }
+  /* arka plan: yavaşça gezinen ışık bulutları ve süzülen taç yaprakları; yalnız transform, işlemciyi yormaz */
+  #bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+  #bg i { position: absolute; width: 90vmax; height: 90vmax; margin: -45vmax; border-radius: 50%; animation: drift 24s ease-in-out infinite alternate; }
+  #bg i:nth-child(1) { left: 20%; top: 25%; background: radial-gradient(closest-side, #5b3fa873, transparent); }
+  #bg i:nth-child(2) { left: 82%; top: 35%; background: radial-gradient(closest-side, #2f5fa866, transparent); animation-duration: 31s; animation-delay: -9s; --dx: -26vmax; --dy: 14vmax; }
+  #bg i:nth-child(3) { left: 50%; top: 95%; background: radial-gradient(closest-side, #a8487d59, transparent); animation-duration: 27s; animation-delay: -15s; --dx: 24vmax; --dy: -20vmax; }
+  #bg b { position: absolute; top: -2rem; color: #f1f0ff; font: 700 var(--s)/1 ui-monospace, Consolas, monospace; opacity: var(--o); animation: fall var(--d) linear var(--w) infinite; }
+  @keyframes drift { from { transform: translate(0, 0) scale(.9); } to { transform: translate(var(--dx, 28vmax), var(--dy, 18vmax)) scale(1.2); } }
+  @keyframes fall { 25% { transform: translate(3vw, 27vh) rotate(100deg); } 50% { transform: translate(-1vw, 54vh) rotate(170deg); } 75% { transform: translate(4vw, 81vh) rotate(290deg); } to { transform: translate(1vw, 108vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #bg i { animation-duration: 60s; } #bg b { animation-duration: calc(var(--d) * 2); } }
   pre { margin: 0; font: 700 min(.7vh, 1.04vw)/1 ui-monospace, Consolas, monospace; position: fixed; z-index: -1; pointer-events: none; }
   /* iki büyük buket: sağdaki soldakinin aynadaki hâli */
   .big { top: 50%; left: 27%; transform: translate(-50%, -50%); font-size: min(.7vh, .5vw); }
@@ -35,7 +45,7 @@
   .glass:hover::after { transform: translateX(110%); }
   .glass:active { transform: scale(.97); }
   .glass:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-  #link { position: fixed; top: max(1.1rem, env(safe-area-inset-top)); right: 1.1rem; z-index: 1; padding: .8rem 1.3rem; border-radius: 999px; font: 650 .95rem/1 system-ui, sans-serif; text-shadow: 0 1px 6px #0006; }
+  #link { position: fixed; bottom: max(1rem, env(safe-area-inset-bottom)); left: 1rem; z-index: 1; padding: .55rem .9rem; border-radius: 999px; font: 650 .8rem/1 system-ui, sans-serif; text-shadow: 0 1px 6px #0006; }
   #name { line-height: 0; padding: clamp(1.1rem, 2.2vw, 2.2rem) clamp(1.4rem, 2.8vw, 3rem); border-radius: clamp(26px, 3.2vw, 44px); corner-shape: squircle; }
   #name svg { width: min(18vw, 30vh, 360px); height: auto; fill: #fff; filter: drop-shadow(0 3px 12px #0007); }
   @media (max-aspect-ratio: 1/1) { #name svg { width: min(52vw, 360px); } }
@@ -44,7 +54,8 @@
 </style>
 </head>
 <body>
-<a id="link" class="glass" href="https://ceylineasigim.xyz">ceylineasigim.xyz</a>
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<a id="link" class="glass" href="https://ceylineasigim.xyz">diğer</a>
 <pre id="art" class="big" role="img" aria-label="Dönen beyaz zambak buketleri"></pre>
 <pre id="art2" class="big right" aria-hidden="true"></pre>
 <button id="name" class="glass" type="button" aria-label="cekosh, Discord kullanıcı adını kopyala"><svg viewBox="23 -700 3224 711" aria-hidden="true"><path d="M281 10Q169 10 96 -61Q23 -132 23 -246Q23 -361 96 -433Q169 -505 281 -505Q368 -505 436 -461Q504 -417 520 -334L380 -294Q373 -326 348 -344Q323 -362 289 -362Q245 -362 216 -331Q187 -300 187 -247Q187 -195 216.5 -164Q246 -133 290 -133Q324 -133 348.5 -151Q373 -169 380 -202L520 -161Q504 -78 436 -34Q368 10 281 10ZM818 11Q704 11 629 -60.5Q554 -132 554 -247Q554 -361 628.5 -433Q703 -505 813 -505Q921 -505 992 -437.5Q1063 -370 1063 -260Q1063 -240 1060 -210H715Q723 -163 750.5 -139Q778 -115 817 -115Q850 -115 874 -131.5Q898 -148 904 -176L1043 -139Q1023 -65 961.5 -27Q900 11 818 11ZM720 -310H910Q904 -337 878.5 -357.5Q853 -378 814 -378Q744 -378 720 -310ZM1134 0V-700H1294V-324L1451 -495H1629L1464 -312L1647 0H1468L1354 -186L1294 -120V0ZM1932 10Q1817 10 1740 -61.5Q1663 -133 1663 -246Q1663 -361 1740 -433Q1817 -505 1932 -505Q2048 -505 2125 -433Q2202 -361 2202 -246Q2202 -133 2125 -61.5Q2048 10 1932 10ZM2038 -247Q2038 -301 2008 -331.5Q1978 -362 1932 -362Q1886 -362 1856.5 -331.5Q1827 -301 1827 -247Q1827 -194 1856.5 -163.5Q1886 -133 1932 -133Q1978 -133 2008 -163.5Q2038 -194 2038 -247ZM2250 -130 2383 -164Q2391 -141 2414.5 -128.5Q2438 -116 2467 -116Q2493 -116 2510.5 -125.5Q2528 -135 2528 -152Q2528 -167 2513.5 -174Q2499 -181 2469 -185Q2443 -188 2431.5 -190Q2420 -192 2392 -197.5Q2364 -203 2349 -209.5Q2334 -216 2311.5 -228.5Q2289 -241 2277.5 -256Q2266 -271 2257 -293.5Q2248 -316 2248 -343Q2248 -421 2308.5 -463Q2369 -505 2461 -505Q2541 -505 2598.5 -470Q2656 -435 2672 -366L2537 -331Q2531 -355 2508 -367Q2485 -379 2458 -379Q2412 -379 2412 -347Q2412 -322 2458 -314Q2462 -313 2488.5 -310Q2515 -307 2530.5 -304Q2546 -301 2574 -294Q2602 -287 2619.5 -276.5Q2637 -266 2655.5 -250.5Q2674 -235 2683 -211.5Q2692 -188 2692 -159Q2692 -80 2628 -35Q2564 10 2476 10Q2388 10 2327 -26Q2266 -62 2250 -130ZM3056 -505Q3140 -505 3193.5 -456Q3247 -407 3247 -319V0H3087V-270Q3087 -315 3065 -337.5Q3043 -360 3005 -360Q2967 -360 2944.5 -336Q2922 -312 2922 -266V0H2762V-700H2922V-454Q2971 -505 3056 -505Z"/></svg></button>
@@ -416,6 +427,14 @@ function frame(t) {
 
   art.innerHTML = art2.innerHTML = toHtml();
   drawSides(t, dt);
+}
+
+// ---------- arka planda süzülen taç yaprakları ----------
+for (let i = 0; i < 26; i++) {
+  const el = document.createElement('b'), d = 14 + rnd() * 16;
+  el.textContent = '*o.~+'[i % 5];
+  el.style.cssText = `left:${rnd() * 100}%;--s:${.6 + rnd() * .8}rem;--o:${.15 + rnd() * .4};--d:${d}s;--w:${-rnd() * d * 2}s`;
+  document.getElementById('bg').append(el);
 }
 
 // ---------- isim: tıklayınca Discord kullanıcı adını kopyalar ----------
