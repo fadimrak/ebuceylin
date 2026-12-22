@@ -10,26 +10,32 @@
 <style>
   html, body { height: 100%; margin: 0; }
   body { display: grid; place-items: center; background: #0b0c14; overflow: hidden; }
-  /* arka plan: yavaşça gezinen ışık bulutları ve süzülen taç yaprakları; yalnız transform, işlemciyi yormaz */
+  /* arka plan: yavaşça gezinen ışık bulutları ve süzülen taç yaprakları; yalnız transform, bulutlar küçük çizilip büyütülür */
   #bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-  #bg i { position: absolute; width: 90vmax; height: 90vmax; margin: -45vmax; border-radius: 50%; animation: drift 24s ease-in-out infinite alternate; }
-  #bg i:nth-child(1) { left: 20%; top: 25%; background: radial-gradient(closest-side, #5b3fa873, transparent); }
-  #bg i:nth-child(2) { left: 82%; top: 35%; background: radial-gradient(closest-side, #2f5fa866, transparent); animation-duration: 31s; animation-delay: -9s; --dx: -26vmax; --dy: 14vmax; }
-  #bg i:nth-child(3) { left: 50%; top: 95%; background: radial-gradient(closest-side, #a8487d59, transparent); animation-duration: 27s; animation-delay: -15s; --dx: 24vmax; --dy: -20vmax; }
+  #bg i { position: absolute; width: 15vmax; height: 15vmax; margin: -7.5vmax; will-change: transform; animation: drift 24s ease-in-out infinite alternate; }
+  #bg i:nth-child(1) { left: 20%; top: 25%; background: radial-gradient(closest-side, #8a4fd173, transparent); }
+  #bg i:nth-child(2) { left: 82%; top: 35%; background: radial-gradient(closest-side, #2f8fd166, transparent); animation-duration: 31s; animation-delay: -9s; --dx: -26vmax; --dy: 14vmax; }
+  #bg i:nth-child(3) { left: 50%; top: 95%; background: radial-gradient(closest-side, #e0569a66, transparent); animation-duration: 27s; animation-delay: -15s; --dx: 24vmax; --dy: -20vmax; }
   #bg b { position: absolute; top: -2rem; color: #f1f0ff; font: 700 var(--s)/1 ui-monospace, Consolas, monospace; opacity: var(--o); animation: fall var(--d) linear var(--w) infinite; }
-  @keyframes drift { from { transform: translate(0, 0) scale(.9); } to { transform: translate(var(--dx, 28vmax), var(--dy, 18vmax)) scale(1.2); } }
+  @keyframes drift { from { transform: translate(0, 0) scale(5.4); } to { transform: translate(var(--dx, 28vmax), var(--dy, 18vmax)) scale(7.2); } }
   @keyframes fall { 25% { transform: translate(3vw, 27vh) rotate(100deg); } 50% { transform: translate(-1vw, 54vh) rotate(170deg); } 75% { transform: translate(4vw, 81vh) rotate(290deg); } to { transform: translate(1vw, 108vh) rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { #bg i { animation-duration: 60s; } #bg b { animation-duration: calc(var(--d) * 2); } }
-  pre { margin: 0; font: 700 min(.7vh, 1.04vw)/1 ui-monospace, Consolas, monospace; position: fixed; z-index: -1; pointer-events: none; }
+  /* --f: bir karakter satırının boyu */
+  canvas { position: fixed; z-index: -1; pointer-events: none; }
   /* iki büyük buket: sağdaki soldakinin aynadaki hâli */
-  .big { top: 50%; left: 27%; transform: translate(-50%, -50%); font-size: min(.7vh, .5vw); }
+  .big { top: 50%; left: 27%; transform: translate(-50%, -50%); --f: min(.7vh, .5vw); width: calc(82.5 * var(--f)); height: calc(106 * var(--f)); }
   .big.right { left: 73%; transform: translate(-50%, -50%) scaleX(-1); }
-  .side { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: left 1.6s cubic-bezier(.2,.8,.3,1), top 1.6s cubic-bezier(.2,.8,.3,1), transform 1.6s, opacity .8s; }
+  .side { --f: min(.7vh, 1.04vw); width: calc(41.8 * var(--f)); height: calc(62 * var(--f)); left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: left 1.6s cubic-bezier(.2,.8,.3,1), top 1.6s cubic-bezier(.2,.8,.3,1), transform 1.6s, opacity .8s; }
   .side.on { left: var(--x); top: var(--y); transform: translate(-50%, -50%); opacity: 1; }
+  .uni { --f: min(.7vh, .44vw); width: calc(60.5 * var(--f)); height: calc(64 * var(--f)); }
+  .uni.flip.on { transform: translate(-50%, -50%) scaleX(-1); }
+  #rainbow { --f: min(.85vh, .48vw); width: calc(131 * var(--f)); height: calc(40 * var(--f)); left: 50%; top: 33%; transform: translateX(-50%); opacity: .85; }
   @media (max-aspect-ratio: 1/1) {
-    .big { top: 28%; left: 26%; font-size: min(.42vh, .75vw); }
+    #rainbow { --f: .7vw; top: 9%; }
+    .big { top: 28%; left: 26%; --f: min(.42vh, .75vw); }
     .big.right { left: 74%; }
-    .side { font-size: min(.48vh, 1.04vw); }
+    .side { --f: min(.48vh, 1.04vw); }
+    .uni { --f: min(.36vh, .72vw); }
     .side.on { left: var(--px); top: var(--py); }
   }
   /* sıvı cam: arkası bulanık, kenarda kırılan ışık, üstte parlama, üzerine gelince kayan yansıma */
@@ -39,7 +45,7 @@
     -webkit-backdrop-filter: blur(7px) saturate(180%) brightness(1.25); backdrop-filter: blur(7px) saturate(180%) brightness(1.25);
     box-shadow: inset 0 1.5px 1px #ffffffb0, inset 1.5px 0 2px #ffffff40, inset 0 -1.5px 2px #c9bcff66, inset 0 -10px 18px -10px #b9a8ff55, 0 10px 34px #00000073, 0 0 24px #b9a8ff1f;
   }
-  .glass::before { content: ''; position: absolute; inset: 0; padding: 1.3px; border-radius: inherit; corner-shape: inherit; background: conic-gradient(from 215deg, #ffffffe6, #ffffff26 18%, #c9bcff99 34%, #ffffffcc 50%, #ffffff1f 68%, #bfe3ff99 84%, #ffffffe6); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+  .glass::before { content: ''; position: absolute; inset: 0; padding: 1.3px; border-radius: inherit; corner-shape: inherit; background: conic-gradient(from 215deg, #ffffffe6, #ff9aa2b0, #ffc48ab0, #fff3a0c0, #ffffffd9, #a8f0b4b0, #9fd3ffc0, #d3b0ffc0, #ffffffe6); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
   .glass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, #ffffff59 50%, transparent 62%); transform: translateX(-110%); transition: transform .8s; pointer-events: none; }
   .glass:hover { transform: scale(1.03); }
   .glass:hover::after { transform: translateX(110%); }
@@ -56,24 +62,28 @@
 <body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <a id="link" class="glass" href="https://ceylineasigim.xyz">diğer</a>
-<pre id="art" class="big" role="img" aria-label="Dönen beyaz zambak buketleri"></pre>
-<pre id="art2" class="big right" aria-hidden="true"></pre>
+<canvas id="rainbow" aria-hidden="true"></canvas>
+<canvas class="big" role="img" aria-label="Dönen beyaz zambak buketleri, koşan unicornlar ve gökkuşağı"></canvas>
+<canvas class="big right" aria-hidden="true"></canvas>
 <button id="name" class="glass" type="button" aria-label="cekosh, Discord kullanıcı adını kopyala"><svg viewBox="23 -700 3224 711" aria-hidden="true"><path d="M281 10Q169 10 96 -61Q23 -132 23 -246Q23 -361 96 -433Q169 -505 281 -505Q368 -505 436 -461Q504 -417 520 -334L380 -294Q373 -326 348 -344Q323 -362 289 -362Q245 -362 216 -331Q187 -300 187 -247Q187 -195 216.5 -164Q246 -133 290 -133Q324 -133 348.5 -151Q373 -169 380 -202L520 -161Q504 -78 436 -34Q368 10 281 10ZM818 11Q704 11 629 -60.5Q554 -132 554 -247Q554 -361 628.5 -433Q703 -505 813 -505Q921 -505 992 -437.5Q1063 -370 1063 -260Q1063 -240 1060 -210H715Q723 -163 750.5 -139Q778 -115 817 -115Q850 -115 874 -131.5Q898 -148 904 -176L1043 -139Q1023 -65 961.5 -27Q900 11 818 11ZM720 -310H910Q904 -337 878.5 -357.5Q853 -378 814 -378Q744 -378 720 -310ZM1134 0V-700H1294V-324L1451 -495H1629L1464 -312L1647 0H1468L1354 -186L1294 -120V0ZM1932 10Q1817 10 1740 -61.5Q1663 -133 1663 -246Q1663 -361 1740 -433Q1817 -505 1932 -505Q2048 -505 2125 -433Q2202 -361 2202 -246Q2202 -133 2125 -61.5Q2048 10 1932 10ZM2038 -247Q2038 -301 2008 -331.5Q1978 -362 1932 -362Q1886 -362 1856.5 -331.5Q1827 -301 1827 -247Q1827 -194 1856.5 -163.5Q1886 -133 1932 -133Q1978 -133 2008 -163.5Q2038 -194 2038 -247ZM2250 -130 2383 -164Q2391 -141 2414.5 -128.5Q2438 -116 2467 -116Q2493 -116 2510.5 -125.5Q2528 -135 2528 -152Q2528 -167 2513.5 -174Q2499 -181 2469 -185Q2443 -188 2431.5 -190Q2420 -192 2392 -197.5Q2364 -203 2349 -209.5Q2334 -216 2311.5 -228.5Q2289 -241 2277.5 -256Q2266 -271 2257 -293.5Q2248 -316 2248 -343Q2248 -421 2308.5 -463Q2369 -505 2461 -505Q2541 -505 2598.5 -470Q2656 -435 2672 -366L2537 -331Q2531 -355 2508 -367Q2485 -379 2458 -379Q2412 -379 2412 -347Q2412 -322 2458 -314Q2462 -313 2488.5 -310Q2515 -307 2530.5 -304Q2546 -301 2574 -294Q2602 -287 2619.5 -276.5Q2637 -266 2655.5 -250.5Q2674 -235 2683 -211.5Q2692 -188 2692 -159Q2692 -80 2628 -35Q2564 10 2476 10Q2388 10 2327 -26Q2266 -62 2250 -130ZM3056 -505Q3140 -505 3193.5 -456Q3247 -407 3247 -319V0H3087V-270Q3087 -315 3065 -337.5Q3043 -360 3005 -360Q2967 -360 2944.5 -336Q2922 -312 2922 -266V0H2762V-700H2922V-454Q2971 -505 3056 -505Z"/></svg></button>
 <div id="toast" role="status"></div>
 <script>
+// Çizim motoru ayrı iş parçacığında (Worker) çalışır, sayfayı hiç bekletmez. Dönüş kapalı bir döngüdür:
+// her kare bir kez hesaplanıp saklanır, ilk turdan sonra yalnızca ekrana basılır.
+function engine(cvs, pace) {
 // Gerçek 3B: her parça noktalara bölünür, döndürülür, z-tamponuyla çizilir, ışığa göre karakter seçilir.
 let W, H, CX, CY, K, ST; const VS = .6, PI = Math.PI; // VS: dünya birimi -> satır (karakter 0.6 en / 1 boy), K: büyütme
 const view = (w, h, cx, cy, k) => { W = w; H = h; CX = cx; CY = cy; K = k; ST = 1 / k; }; // ST: örnekleme aralığı büyütmeyle sıklaşır, delik kalmasın
 const mainView = () => view(150, 106, 75, 54, 1.25);
 mainView();
 const RAMP = '.,-~:;=!*#$@';
-const art = document.getElementById('art'), art2 = document.getElementById('art2');
 const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const lerp = (a, b, k) => a.map((x, j) => x + (b[j] - x) * k);
 const basis = n => { const u = norm(cross(Math.abs(n[1]) > .99 ? [1, 0, 0] : [0, 1, 0], n)); return [u, cross(n, u)]; };
 const LT = norm([-.45, .6, .65]); // ışık kameraya göre sabit: buket dönerken gölgeler değişir
+const SPIN = .33, TURN = 2 * PI / SPIN; // dönüş hızı ve bir tur (sn); bütün salınımlar SPIN'in tam katı ki döngü kusursuz kapansın
 const GOLD = PI * (3 - Math.sqrt(5));
 let seed = 41; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const hashStr = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -235,7 +245,7 @@ function gypso(C, d, F, t) {
     const from = add(C, d, 5 + j * 1.3), to = add(from, [(F.rv[j] - .5) * 8, 2 + F.rv[j + 6] * 4, (F.rv[j + 12] - .5) * 8]);
     seg(from, to, S);
     for (let m = 0; m < 5; m++) {
-      const p = add(to, [(F.rv[m + j] - .5) * 2.4, (F.rv[m + j + 20] - .5) * 2.4, (F.rv[m + j + 30] - .5) * 2.4]), vv = Math.sin(t * 2 + m + j);
+      const p = add(to, [(F.rv[m + j] - .5) * 2.4, (F.rv[m + j + 20] - .5) * 2.4, (F.rv[m + j + 30] - .5) * 2.4]), vv = Math.sin(6 * t * SPIN + m + j);
       splat(p[0], p[1], p[2], 0, 1, 0, tn('#f1f3f5'), null, vv > .5 ? '*' : vv > -.4 ? 'o' : '.', .4);
     }
   }
@@ -277,7 +287,7 @@ function makeFlower(key, sp) {
     e: 0, s0: add(B, [(rv[4] - .5) * 2, (rv[6] - .5) * 2, (rv[7] - .5) * 2]) };
 }
 // büyük buket: 18 zambak, aralarında 6 yeşillik; sırayla uçarak gelir
-let flowers = Array.from({ length: 24 }, (_, i) => {
+const flowers = Array.from({ length: 24 }, (_, i) => {
   const g = i - 18, sp = g < 0 ? LILY : { ...FILLERS[g % 3], R: 5, pals: ['#4f8a5c'], bare: true };
   return Object.assign(makeFlower(g < 0 ? 'zambak' + i : '_' + g, sp), { e: -i * .12, slot: slotFor(g < 0 ? i : g, 18, g >= 0) });
 });
@@ -292,7 +302,7 @@ function stemLeaves(F, s0, ctrl, end) {
   });
 }
 
-function drawBouquet(t, dt) {
+function drawBouquet(flowers, t, dt) {
   const S = [0, -90, 45]; // çiçekler buradan uçarak gelir
   for (const F of flowers) {
     F.e += dt * .9;
@@ -316,30 +326,52 @@ function drawBouquet(t, dt) {
   }
 }
 
-// ---------- ortadan çevreye yayılan küçük beyaz zambak buketleri ----------
-// [x, y] yatay ekran, [x, y] dikey ekran (yüzde)
-const sides = [[8, 25, 18, 66], [92, 25, 82, 66], [50, 21, 50, 70], [50, 80, 50, 91], [8, 76, 18, 88], [92, 76, 82, 88]].map(([x, y, px, py], b) => {
-  const el = document.createElement('pre');
-  el.className = 'side'; el.ariaHidden = 'true';
-  for (const [k, v] of Object.entries({ x, y, px, py })) el.style.setProperty('--' + k, v + '%');
-  document.body.append(el);
-  return { el, ph: b * 1.9, flowers: Array.from({ length: 9 }, (_, i) => Object.assign(makeFlower('yan' + b + '-' + i, LILY), { e: 1, slot: slotFor(i, 9, false) })) };
-});
-let sideT = 0, turn = 0;
-function drawSides(t, dt) {
-  sideT += dt;
-  const on = sideT > 2.6; // önce büyük buketler toplansın
-  sides.forEach((S, i) => S.el.classList.toggle('on', on && sideT > 2.6 + i * .15));
-  if (sideT < 2) return;
-  const keep = flowers;
-  view(76, 62, 38, 31, .64);
-  // karede tek buket yenilenir: yavaş dönüşte fark edilmez, kare süresi artmaz
-  const S = sides[turn++ % sides.length];
-  clear(); aim(t * .33 + S.ph, t);
-  flowers = S.flowers; drawBouquet(t, 0);
-  amb = .3; curId = ++idSeq * 256; tie(t + S.ph); curId = 0; amb = .15;
-  outline(); S.el.innerHTML = toHtml();
-  flowers = keep; mainView();
+// ---------- küçük buket: dördü de aynı kareleri farklı açıdan başlayarak kullanır ----------
+const small = Array.from({ length: 9 }, (_, i) => Object.assign(makeFlower('yan0-' + i, LILY), { e: 1, slot: slotFor(i, 9, false) }));
+
+// ---------- unicorn ----------
+const BOW = ['#ff5d6c', '#ff9d4d', '#ffe45c', '#62e07a', '#4cc3ff', '#6f7bff', '#c77dff'];
+// f(s) eğrisi boyunca r(s) yarıçaplı boru; hex renk ya da (s, açı) => renk
+function tube(f, r, hex, len) {
+  curId = ++idSeq * 256;
+  const ds = Math.min(.1, .45 * ST / len);
+  for (let s = 0; s <= 1; s += ds) {
+    const p = f(s), d = norm(add(f(s + .01), f(s - .01), -1)), [u, v] = basis(d), R = r(s), sl = (r(Math.min(1, s + .01)) - r(Math.max(0, s - .01))) / (.02 * len);
+    for (let a = 0; a < 2 * PI; a += Math.min(1, .5 * ST / Math.max(R, .3))) {
+      const o = add(u.map(x => x * Math.cos(a)), v, Math.sin(a)), q = add(p, o, R), n = add(o, d, -Math.max(-3, Math.min(3, sl))), h = typeof hex === 'string' ? hex : hex(s, a);
+      splat(q[0], q[1], q[2], n[0], n[1], n[2], tn(h), bk(h));
+    }
+  }
+}
+// iki uç arasında, uçları yuvarlak et parçası
+const limb = (a, b, ra, rb, hex) => {
+  const L = Math.hypot(...add(b, a, -1)), d = norm(add(b, a, -1)), T = L + ra + rb;
+  tube(s => add(a, d, s * T - ra), s => { const x = s * T - ra; return x < 0 ? Math.sqrt(Math.max(0, ra * ra - x * x)) : x > L ? Math.sqrt(Math.max(0, rb * rb - (x - L) ** 2)) : ra + (rb - ra) * x / L; }, hex, T);
+};
+function unicorn(g) { // g: koşu evresi (radyan)
+  const C = '#f6f1ff', y = 1.4 * Math.sin(g), nod = 1.1 * Math.sin(g + .8), P = (a, b, c = 0) => [a, b + y, c];
+  limb(P(-9, 0), P(8, .6), 6.6, 6.2, C);                                   // gövde
+  limb(P(10, 3), P(16, 14 + nod), 4.6, 3.1, C);                            // boyun
+  limb(P(17, 16.5 + nod), P(25, 12 + nod), 3.5, 2.2, C);                   // baş
+  for (const z of [-1, 1]) {
+    tube(s => P(15.6 - s, 18.6 + s * 4.6 + nod, z * (1.7 + s * .5)), s => 1.2 * (1 - s) + .1, '#ffc2dd', 5);
+    for (const [dx, dy] of [[0, 0], [.6, 0], [0, .9], [.6, .9]]) splat(20 + dx, 16 + dy + nod + y, z * 3.4, 0, 0, z, tn('#2a1f4a'), null, '@', .8); // göz
+    for (const [x0, ph] of [[8.5, 0], [-9.5, 2.4]]) {                      // bacaklar
+      const q = g + ph + z * .45, a = .75 * Math.sin(q), b = a - (x0 > 0 ? .25 : .1) - .55 * (1 + Math.cos(q)), hip = P(x0, -3.5, z * 3.2);
+      const knee = add(hip, [Math.sin(a) * 8.5, -Math.cos(a) * 8.5, 0]), foot = add(knee, [Math.sin(b) * 8, -Math.cos(b) * 8, 0]);
+      limb(hip, knee, 2.9, 1.7, C); limb(knee, foot, 1.6, 1.3, C);
+      limb(foot, add(foot, [Math.sin(b) * 1.6, -Math.cos(b) * 1.6, 0]), 1.6, 1.8, '#ffb3d9');
+    }
+  }
+  tube(s => P(19 + s * 6.5, 18.6 + s * 11 + nod), s => 1.35 * (1 - s) + .12, (s, a) => Math.sin(s * 34 + a) > 0 ? '#ffd45c' : '#fff0b0', 13); // boynuz
+  BOW.forEach((h, j) => {
+    const u = j / 6, w = Math.sin(g - j * .5);
+    // yele: ense boyunca dizili tutamlar, geriye dalgalanır
+    const m = [17.5 - u * 9, 20 - u * 12.5 + nod * (1 - u)];
+    for (const z of [-1, 1]) tube(s => P(m[0] - s * (7 + 1.5 * w), m[1] + 2.2 * Math.sin(s * 3) - s * 3.5 + w * s * 1.2, z * (.6 + s * 1.6)), s => 1.5 * Math.sin(PI * Math.min(1, .25 + s * .75)) + .15, h, 9);
+    // kuyruk: yedi renk yan yana
+    tube(s => P(-14.5 - s * 14, 3.5 + 5 * Math.sin(s * 2.6) - s * 7 - (u - .5) * (2 + s * 9) + Math.sin(g - s * 3) * s * 2.4, (j % 2 - .5) * 2 * s), s => 1.5 * Math.sin(PI * Math.min(1, .2 + s * .8)) + .15, h, 18);
+  });
 }
 
 // ---------- bağ ve kelebek ----------
@@ -355,16 +387,16 @@ function tie(t) { // jüt ip sargısı, önde keten fiyonk, sallanan kuyruklar
       const ca = Math.cos(a), sa = Math.sin(a);
       splat(side * (4 + 3.8 * q * ca), yb + 2.6 * q * sa + .8, rb + .6 + 1.3 * q * (1 + ca) / 2, side * .5 * ca, .5 * sa, 1, LINEN, LINEND);
     }
-    const sw = Math.sin(t * 1.3 + side * 1.7) * 1.6;
+    const sw = Math.sin(4 * t * SPIN + side * 1.7) * 1.6;
     for (let s = 0; s <= 1; s += .03) for (let w = -1; w <= 1; w += .34)
-      splat(side * (1 + s * 3.5) + w * .8 + Math.sin(s * 5 + t) * .6, yb - s * 18, rb + .8 + sw * s, side * .3, 0, 1, LINEN, LINEND);
+      splat(side * (1 + s * 3.5) + w * .8 + Math.sin(s * 5 + 3 * t * SPIN) * .6, yb - s * 18, rb + .8 + sw * s, side * .3, 0, 1, LINEN, LINEND);
   }
   for (let a = 0; a < 2 * PI; a += .2) for (let q = 0; q <= 1; q += .34)
     splat(1.3 * q * Math.cos(a), yb + .8 + 1.3 * q * Math.sin(a), rb + 2, q * Math.cos(a) * .6, q * Math.sin(a) * .6, 1, LINEN, LINEND, null, .5);
 }
 function butterfly(t) { // buketin çevresinde dolanır, kanatlarını çırpar
-  const ps = -t * .5, c = [36 * Math.cos(ps), 46 + 7 * Math.sin(t * 1.3), 36 * Math.sin(ps)];
-  const b = norm([Math.sin(ps), .2 * Math.cos(t * 1.3), -Math.cos(ps)]), up = [0, 1, 0], side = norm(cross(b, up)), fl = .95 * Math.sin(t * 13);
+  const ps = -2 * t * SPIN, c = [36 * Math.cos(ps), 46 + 7 * Math.sin(4 * t * SPIN), 36 * Math.sin(ps)];
+  const b = norm([Math.sin(ps), .2 * Math.cos(4 * t * SPIN), -Math.cos(ps)]), up = [0, 1, 0], side = norm(cross(b, up)), fl = .95 * Math.sin(39 * t * SPIN);
   const WING = tn('#f2df6b'), WINGB = bk('#f2df6b'), SPOT = tn('#ff9f43');
   for (const sg of [-1, 1]) {
     const wd = [side[0] * sg * Math.cos(fl), side[1] * sg * Math.cos(fl) + Math.sin(fl), side[2] * sg * Math.cos(fl)], nrm = cross(b, wd);
@@ -377,15 +409,14 @@ function butterfly(t) { // buketin çevresinde dolanır, kanatlarını çırpar
 }
 
 const stars = Array.from({ length: 55 }, () => [Math.floor(rnd() * W), Math.floor(rnd() * H), rnd() * 6]);
-const fall = Array.from({ length: 12 }, () => [8 + rnd() * 134, rnd() * 96, .4 + rnd() * .6]);
 let lastT = 0;
 function clear() {
   ch = new Array(W * H).fill(' '); col = new Array(W * H).fill(''); zb = new Float32Array(W * H).fill(-Infinity);
   idb = new Int32Array(W * H); dkb = new Array(W * H); idSeq = 0; curId = 0;
 }
-function aim(T, t) {
-  const tilt = .34 + .1 * Math.sin(t * .37);
-  cT = Math.cos(T); sT = Math.sin(T); cA = Math.cos(tilt); sA = Math.sin(tilt);
+function aim(t) {
+  const tilt = .34 + .1 * Math.sin(t * SPIN);
+  cT = Math.cos(t * SPIN); sT = Math.sin(t * SPIN); cA = Math.cos(tilt); sA = Math.sin(tilt);
 }
 // üst üste binen yaprakların önde kalanının kenarı koyulaşır: her yaprak ayrı seçilir
 function outline() {
@@ -396,44 +427,122 @@ function outline() {
     for (const j of [i - 1, i + 1, i - W, i + W]) if (idb[j] && idb[j] !== id && zb[j] < z) { col[i] = dkb[i]; break; }
   }
 }
-function toHtml() {
-  let html = '';
-  for (let y = 0; y < H; y++) {
-    let run = '', cur = null;
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      if (col[i] !== cur) { if (run) html += cur ? `<span style="color:${cur}">${run}</span>` : run; run = ''; cur = col[i]; }
-      run += ch[i];
-    }
-    html += (cur ? `<span style="color:${cur}">${run}</span>` : run) + '\n';
-  }
-  return html;
+// dolu hücreler: konum, karakter ve renk numarası
+const CW = 6, CH = 11, GL = RAMP + '-\\|/o*+', rgb = [], colNo = new Map();
+const colOf = h => { let n = colNo.get(h); if (n === undefined) { colNo.set(h, n = rgb.length); rgb.push(parseInt(h.slice(5, 7) + h.slice(3, 5) + h.slice(1, 3), 16)); } return n; };
+function pack() {
+  const out = [];
+  for (let i = 0; i < W * H; i++) if (zb[i] !== -Infinity) out.push(i, GL.indexOf(ch[i]), colOf(col[i]));
+  return Uint16Array.from(out);
 }
+function drawBig(t, dt) {
+  mainView(); clear(); aim(t);
+  amb = .15; drawBouquet(flowers, t, dt);
+  amb = .3; curId = ++idSeq * 256; tie(t); curId = ++idSeq * 256; butterfly(t);
+  outline(); return pack();
+}
+function drawSmall(t) {
+  view(76, 62, 38, 31, .64); clear(); aim(t);
+  drawBouquet(small, t, 0);
+  amb = .3; curId = ++idSeq * 256; tie(t);
+  outline(); return pack();
+}
+function drawUni(k) { // k: 0..1 döngüdeki yer
+  view(110, 64, 59, 35, 1.6); clear();
+  const T = -.15 + .5 * Math.sin(2 * PI * k); cT = Math.cos(T); sT = Math.sin(T); cA = Math.cos(.14); sA = Math.sin(.14);
+  amb = .32; unicorn(2 * PI * 8 * k); amb = .15;
+  outline(); return pack();
+}
+// gökkuşağı: üzerinden ışık dalgası geçen yedi şerit, ayaklarda dağılarak biter
+const bow = [];
+for (let y = 0; y < 40; y++) for (let x = 0; x < 240; x++) {
+  const nx = (x - 119.5) / 120, ny = (39.5 - y) / 40, d = Math.hypot(nx, ny), q = (1 - d) / .28 * 7, h = Math.random();
+  if (q >= 0 && q < 7 && h < ny * 3 + .1) bow.push([y * 240 + x, q | 0, Math.atan2(ny, nx), h]);
+}
+const bowC = BOW.map(h => t5(tn(h)).map(c => rgb[colOf(c)]));
+function drawBow(px, t) {
+  for (const [i, q, a, h] of bow) {
+    const l = Math.min(.99, Math.max(0, .5 + .36 * Math.sin(a * 7 - t * 1.6 + q * .35) + (h - .5) * .25));
+    put(px, 240, i, l * 12 | 0, bowC[q][Math.min(4, 1 + l * 3.4 | 0)]);
+  }
+}
+// karakterlerin piksel maskeleri bir kez çıkarılır, sonra doğrudan piksel yazılır
+// tuvaller: 2 büyük buket, 4 küçük buket, 2 unicorn, gökkuşağı
+const SZ = [[150, 106], [150, 106], [76, 62], [76, 62], [76, 62], [76, 62], [110, 64], [110, 64], [240, 40]];
+const ctx = cvs.map((c, i) => { c.width = CW * SZ[i][0]; c.height = CH * SZ[i][1]; return c.getContext('2d', { willReadFrequently: true }); });
+const mask = (() => {
+  const g = ctx[0]; g.font = '700 11px ui-monospace, Consolas, Menlo, monospace'; g.textAlign = 'center'; g.fillStyle = '#fff';
+  return [...GL].map(c => { g.clearRect(0, 0, CW, CH); g.save(); g.beginPath(); g.rect(0, 0, CW, CH); g.clip(); g.fillText(c, CW / 2, 8.5); g.restore();
+    const d = g.getImageData(0, 0, CW, CH).data, m = []; for (let k = 0; k < CW * CH; k++) if (d[k * 4 + 3] > 20) m.push(k % CW, k / CW | 0, d[k * 4 + 3]); return m; });
+})();
+const sheet = i => { const im = ctx[i].createImageData(ctx[i].canvas.width, ctx[i].canvas.height); return { im, px: new Uint32Array(im.data.buffer) }; };
+const bigS = sheet(0), smallS = sheet(2), uniS = sheet(6), bowS = sheet(8);
+function put(px, w, i, g, c) {
+  const o = (i / w | 0) * CH * w * CW + i % w * CW, m = mask[g];
+  for (let k = 0; k < m.length; k += 3) px[o + m[k + 1] * w * CW + m[k]] = m[k + 2] << 24 | c;
+}
+function cells(px, w, F) { for (let k = 0; k < F.length; k += 3) put(px, w, F[k], F[k + 1], rgb[F[k + 2]]); }
+
+const NB = 480, NS = 240, NU = 240, uniC = new Array(NU), bigC = new Array(NB), smallC = new Array(NS), shown = [];
+let tick = 0;
+const cDim = rgb[colOf('#34324a')], cLit = rgb[colOf('#8b88a8')], gl = c => GL.indexOf(c);
 function frame(t) {
   const dt = Math.max(0, Math.min(.1, t - lastT)); lastT = t;
-  clear(); aim(t * .33, t);
-
-  amb = .15;
-  drawBouquet(t, dt);
-  amb = .3; curId = ++idSeq * 256; tie(t); curId = ++idSeq * 256; butterfly(t); curId = 0; amb = .15;
-
-  outline();
-  // arka plan: yıldızlar ve süzülen minik çiçekler (yalnız boş hücrelere)
-  for (const [x, y, ph] of stars) { const v = Math.sin(t * 1.5 + ph), i = y * W + x; if (v > -.2 && zb[i] === -Infinity) { ch[i] = v > .85 ? '*' : v > .4 ? '+' : '.'; col[i] = v > .6 ? '#8b88a8' : '#34324a'; } }
-  fall.forEach(([x0, off, sp], i) => {
-    const y = Math.round((t * sp * 3 + off) % 98 + 3), x = Math.round(x0 + Math.sin(t * .9 + i) * 4), j = y * W + x;
-    if (x >= 0 && x < W && y < H && zb[j] === -Infinity) { ch[j] = '.o*o'[Math.floor(t * 3 + i) & 3]; col[j] = i & 1 ? '#ffffff' : '#d9d6ea'; }
-  });
-
-  art.innerHTML = art2.innerHTML = toHtml();
-  drawSides(t, dt);
+  const turn = t / TURN % 1, landed = flowers.every(F => F.e >= 1), f = turn * NB | 0;
+  let F = landed && bigC[f];
+  if (!F) { F = drawBig(f / NB * TURN, dt); if (landed) bigC[f] = F; }
+  bigS.px.fill(0);
+  for (const [x, y, ph] of stars) { const v = Math.sin(t * 1.5 + ph); if (v > -.2) put(bigS.px, 150, y * 150 + x, gl(v > .85 ? '*' : v > .4 ? '+' : '.'), v > .6 ? cLit : cDim); }
+  cells(bigS.px, 150, F);
+  ctx[0].putImageData(bigS.im, 0, 0); ctx[1].putImageData(bigS.im, 0, 0);
+  const k = turn * 2 % 1;
+  for (const u of [0, 1]) {
+    const n = (k * NU + u * NU * .4 | 0) % NU;
+    if (u && !uniC[n]) continue; // ikincisi, birincinin hazırladığı kareleri kullanır
+    uniS.px.fill(0); cells(uniS.px, 110, uniC[n] ||= drawUni(n / NU)); ctx[6 + u].putImageData(uniS.im, 0, 0);
+  }
+  if (tick++ % 3 === 0) { bowS.px.fill(0); drawBow(bowS.px, t); ctx[8].putImageData(bowS.im, 0, 0); }
+  let made = false; // karede en çok bir yeni küçük kare hesaplanır
+  for (let b = 0; b < 4; b++) {
+    const n = (turn * NS + b * NS / 4 | 0) % NS;
+    if (shown[b] === n) continue;
+    if (!smallC[n]) { if (made) continue; made = true; smallC[n] = drawSmall(n / NS * TURN); }
+    shown[b] = n; smallS.px.fill(0); cells(smallS.px, 76, smallC[n]); ctx[b + 2].putImageData(smallS.im, 0, 0);
+  }
 }
+let paused = false;
+const t0 = performance.now();
+(function loop() { const a = performance.now(); if (!paused) frame((a - t0) / 1000 * pace); setTimeout(loop, Math.max(8, 40 - (performance.now() - a))); })();
+return v => { paused = v; };
+}
+
+// ---------- sahne ----------
+// küçük buketlerin yeri: [x, y] yatay ekran, [x, y] dikey ekran (yüzde)
+const sides = [[8, 25, 18, 68], [92, 25, 82, 68], [8, 76, 18, 89], [92, 76, 82, 89], [50, 20, 50, 66], [50, 80, 50, 86]].map(([x, y, px, py], b) => {
+  const el = document.createElement('canvas');
+  el.className = b < 4 ? 'side' : b < 5 ? 'side uni' : 'side uni flip'; // son ikisi unicorn
+  el.ariaHidden = 'true'; el.style.transitionDelay = b * .15 + 's';
+  for (const [k, v] of Object.entries({ x, y, px, py })) el.style.setProperty('--' + k, v + '%');
+  document.body.append(el);
+  return el;
+});
+setTimeout(() => sides.forEach(el => el.classList.add('on')), 2600); // önce büyük buketler toplansın
+// ponytail: "hareketi azalt" açık olsa da canlandırılıyor (sayfanın tek amacı bu); sadece yavaşlatılıyor
+const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1, cvs = [...document.querySelectorAll('.big'), ...sides, document.getElementById('rainbow')];
+let pause;
+if (window.OffscreenCanvas && cvs[0].transferControlToOffscreen) {
+  const off = cvs.map(c => c.transferControlToOffscreen());
+  const w = new Worker(URL.createObjectURL(new Blob([`${engine}\nlet p; onmessage = e => { if (e.data.cvs) p = engine(e.data.cvs, e.data.pace); else p(e.data.hidden); };`], { type: 'text/javascript' })));
+  w.postMessage({ cvs: off, pace }, off);
+  pause = hidden => w.postMessage({ hidden });
+} else pause = engine(cvs, pace); // eski tarayıcı: aynı motor sayfada çalışır
+document.addEventListener('visibilitychange', () => pause(document.hidden));
 
 // ---------- arka planda süzülen taç yaprakları ----------
 for (let i = 0; i < 26; i++) {
-  const el = document.createElement('b'), d = 14 + rnd() * 16;
+  const el = document.createElement('b'), d = 14 + Math.random() * 16;
   el.textContent = '*o.~+'[i % 5];
-  el.style.cssText = `left:${rnd() * 100}%;--s:${.6 + rnd() * .8}rem;--o:${.15 + rnd() * .4};--d:${d}s;--w:${-rnd() * d * 2}s`;
+  el.style.cssText = `color:${['#ff9aa2', '#ffc48a', '#fff3a0', '#a8f0b4', '#9fd3ff', '#d3b0ff', '#ffb3d9'][i % 7]};left:${Math.random() * 100}%;--s:${.6 + Math.random() * .8}rem;--o:${.3 + Math.random() * .5};--d:${d}s;--w:${-Math.random() * d * 2}s`;
   document.getElementById('bg').append(el);
 }
 
@@ -452,11 +561,6 @@ const legacy = () => {
   if (ok) done();
 };
 document.getElementById('name').onclick = () => navigator.clipboard ? navigator.clipboard.writeText('cekosh').then(done, legacy) : legacy();
-
-// ponytail: "hareketi azalt" açık olsa da canlandırılıyor (sayfanın tek amacı bu); sadece yavaşlatılıyor
-const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1;
-let last = -1e9;
-(function loop(now) { if (now - last > 40) { frame(now / 1000 * pace); last = now; } requestAnimationFrame(loop); })(0);
 </script>
 </body>
 </html>
