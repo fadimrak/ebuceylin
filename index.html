@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceylin</title>
+<meta name="description" content="Beyaz zambak buketleri">
+<meta name="theme-color" content="#0d0f17">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💐</text></svg>">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; align-content: center; gap: .7rem; background: radial-gradient(ellipse at 50% 35%, #1d1a33, #0b0c14 70%); color: #8b88a8; font: 500 .9rem system-ui, sans-serif; overflow: hidden; }
+  pre { margin: 0; font: 700 min(.7vh, 1.04vw)/1 ui-monospace, Consolas, monospace; }
+  .side { position: fixed; z-index: -1; left: 50%; top: 45%; transform: translate(-50%, -50%) scale(.2); opacity: 0; pointer-events: none; transition: left 1.6s cubic-bezier(.2,.8,.3,1), top 1.6s cubic-bezier(.2,.8,.3,1), transform 1.6s, opacity .8s; }
+  .side.on { left: var(--x); top: var(--y); transform: translate(-50%, -50%); opacity: 1; }
+  @media (max-aspect-ratio: 1/1) { .side.on { left: var(--px); top: var(--py); } }
+  #link { position: fixed; top: max(1rem, env(safe-area-inset-top)); right: 1rem; z-index: 1; padding: .6rem 1.1rem; border-radius: 999px; background: #1f1d31; border: 1px solid #ffffff33; color: #f1f0ff; font: 600 .9rem system-ui, sans-serif; text-decoration: none; }
+  #link:hover { background: #322e4d; }
+  #link:focus-visible { outline: 2px solid #b197fc; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<a id="link" href="https://ceylineasigim.xyz">ceylineasigim.xyz</a>
+<pre id="art" role="img" aria-label="Dönen beyaz zambak buketleri"></pre>
+<script>
+// Gerçek 3B: her parça noktalara bölünür, döndürülür, z-tamponuyla çizilir, ışığa göre karakter seçilir.
+let W, H, CX, CY, K, ST; const VS = .6, PI = Math.PI; // VS: dünya birimi -> satır (karakter 0.6 en / 1 boy), K: büyütme
+const view = (w, h, cx, cy, k) => { W = w; H = h; CX = cx; CY = cy; K = k; ST = 1 / k; }; // ST: örnekleme aralığı büyütmeyle sıklaşır, delik kalmasın
+const mainView = () => view(150, 106, 75, 54, 1.25);
+mainView();
+const RAMP = '.,-~:;=!*#$@';
+const art = document.getElementById('art');
+const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const lerp = (a, b, k) => a.map((x, j) => x + (b[j] - x) * k);
+const basis = n => { const u = norm(cross(Math.abs(n[1]) > .99 ? [1, 0, 0] : [0, 1, 0], n)); return [u, cross(n, u)]; };
+const LT = norm([-.45, .6, .65]); // ışık kameraya göre sabit: buket dönerken gölgeler değişir
+const GOLD = PI * (3 - Math.sqrt(5));
+let seed = 41; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const hashStr = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mkRnd = sd => { let s = sd % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+
+// renkler: tek bir orta tondan [gölge, orta, ışık] üçlüsü ve arka yüz tonu türetilir (önbellekli)
+const MIX = new Map(), TN = new Map(), BKM = new Map();
+const mix = (a, b, f) => { const k = a + b + f; let r = MIX.get(k); if (!r) { r = '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - f) + parseInt(b.substr(i, 2), 16) * f).toString(16).padStart(2, '0')).join(''); MIX.set(k, r); } return r; };
+const tn = h => { let r = TN.get(h); if (!r) TN.set(h, r = [mix(h, '#000000', .5), h, mix(h, '#ffffff', .55)]); return r; };
+const bk = h => { let r = BKM.get(h); if (!r) BKM.set(h, r = tn(h).map(c => mix(c, '#15141f', .5))); return r; };
+
+let ch, col, zb, idb, dkb, cT, sT, cA, sA, amb = .15, curId = 0, idSeq = 0; // amb: ortam ışığı; idb: hangi yaprak (kenar çizgisi için)
+const HV = norm([LT[0], LT[1], LT[2] + 1]); // parlama için yarı vektör
+// beş tonlu gölge: [gölge, orta, ışık] üçlüsünün arasına iki ara ton
+const T5 = new WeakMap(), t5 = t => { let r = T5.get(t); if (!r) T5.set(t, r = [t[0], mix(t[0], t[1], .5), t[1], mix(t[1], t[2], .5), t[2]]); return r; };
+// noktayı döndür, yansıt, z-testi yap, ışığa göre karakter ve ton seç
+function splat(x, y, z, nx, ny, nz, tone, back, over, bias = 0) {
+  const x1 = x * cT + z * sT, z1 = -x * sT + z * cT, py = y * cA - z1 * sA, pz = y * sA + z1 * cA + bias;
+  const s = (1 + pz / 400) * K, cx = Math.round(CX + x1 * s), cy = Math.round(CY - py * VS * s);
+  if (cx < 0 || cx >= W || cy < 0 || cy >= H) return;
+  const i = cy * W + cx;
+  if (pz <= zb[i]) return;
+  let mx = nx * cT + nz * sT; const m1 = -nx * sT + nz * cT; let my = ny * cA - m1 * sA, mz = ny * sA + m1 * cA, t = tone;
+  if (mz < 0) { mx = -mx; my = -my; mz = -mz; if (back) t = back; } // arka yüz
+  const ln = Math.hypot(mx, my, mz) || 1, sp = Math.max(0, (mx * HV[0] + my * HV[1] + mz * HV[2]) / ln) ** 24 * .3;
+  const l = Math.max(0, (mx * LT[0] + my * LT[1] + mz * LT[2]) / ln) * .78 + amb + sp, f = t5(t);
+  zb[i] = pz; idb[i] = curId; dkb[i] = f[0]; ch[i] = over || RAMP[Math.min(11, Math.floor(l * 12))];
+  col[i] = f[l > .8 ? 4 : l > .64 ? 3 : l > .48 ? 2 : l > .32 ? 1 : 0];
+}
+// ince çizgi: karakter yansıtılmış yöne göre
+function lineSplat(p, d, nrm, k) {
+  const ex = d[0] * cT + d[2] * sT, e1 = -d[0] * sT + d[2] * cT, ey = d[1] * cA - e1 * sA;
+  const a = ((Math.atan2(-ey, ex) % PI) + PI) % PI;
+  splat(p[0], p[1], p[2], nrm[0], nrm[1], nrm[2], k, k, a < PI / 8 || a > 7 * PI / 8 ? '-' : a < 3 * PI / 8 ? '\\' : a < 5 * PI / 8 ? '|' : '/');
+}
+function seg(a, b, k) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], n = Math.ceil(Math.hypot(...d) / (.5 * ST));
+  for (let i = 0; i <= n; i++) { const p = add(a, d, i / n); lineSplat(p, d, norm([p[0] || .1, 0, p[2]]), k); }
+}
+const quad = (a, c, b, s) => a.map((_, j) => (1 - s) * (1 - s) * a[j] + 2 * (1 - s) * s * c[j] + s * s * b[j]);
+const quadD = (a, c, b, s) => a.map((_, j) => 2 * (1 - s) * (c[j] - a[j]) + 2 * s * (b[j] - c[j]));
+
+// ---------- çiçek parçaları ----------
+
+// taç yaprak katmanları: yaprak sayısı, biçimi (yuvarlak / sivri / şerit), çanak, dışa kıvrılma,
+// enine kıvrım, fırfır, saçaklı kenar ve desen her katmanda ayrı. Normal analitik türevden.
+function bloom(C, n, R, layers, cen, rot0) {
+  const [u, v] = basis(n);
+  const base = ++idSeq * 256;
+  layers.forEach((L, li) => {
+    const k = L.k, sector = 2 * PI / k, RL = R * (L.r ?? 1), rot = rot0 + (L.rot || 0);
+    const cup = L.cup || 0, flare = L.flare || 0, ruf = L.ruf || 0, rm = L.rufm || 9, curl = L.curl || 0, lift = (L.lift || 0) * R;
+    const lim = RL * (L.lens ? Math.max(...L.lens) : 1) * (1 + (L.frill || 0)), st = Math.max(.24, Math.min(.4, RL / 6)) * ST;
+    const back = bk(L.back || L.pal), vein = L.vein ?? k <= 8;
+    // dipte biraz koyu, uçta biraz açık, ortada damar
+    const pv = mix(L.pal, '#000000', .22), pb = mix(L.pal, '#2a1030', .2), pt = mix(L.pal, '#ffffff', .14);
+    for (let ly = -lim; ly <= lim; ly += st) for (let lx = -lim; lx <= lim; lx += st) {
+      const rho = Math.hypot(lx, ly);
+      if (rho > lim || rho < .01) continue;
+      const a = Math.atan2(ly, lx), ar = ((a - rot) % (2 * PI) + 2 * PI) % (2 * PI), idx = Math.floor(ar / sector) % k, dd = (ar - idx * sector) / sector * 2 - 1;
+      const len = L.lens ? L.lens[idx % L.lens.length] : 1;
+      let rr = rho / (RL * len);
+      if (L.frill) rr /= 1 + L.frill * Math.abs(Math.sin(a * (L.frillN || 60)));
+      if (rr > 1) continue;
+      const wm = L.w ?? 1, w = L.shape === 'point' ? wm * Math.pow(Math.sin(PI * Math.pow(rr, .7)), .7)
+        : L.shape === 'strap' ? wm * (rr < .8 ? 1 : Math.sqrt(Math.max(0, 1 - ((rr - .8) / .2) ** 2))) : wm * Math.sqrt(1 - rr * rr);
+      if (Math.abs(dd) > w && rr > .12) continue;
+      const alt = L.alt ? (idx & 1 ? -L.alt : L.alt) : 0, sm = Math.sin(a * rm), sR = RL * len;
+      const h = lift + sR * (cup * rr - flare * rr * rr + alt * rr + ruf * rr * sm + curl * dd * dd * rr);
+      const dhr = cup - 2 * flare * rr + alt + ruf * sm + curl * dd * dd;
+      const dht = (ruf * rr * rm * Math.cos(a * rm) * sR + sR * curl * 4 * dd / sector * rr) / rho;
+      curId = base + li * 32 + idx + 1;
+      const hex = (L.pat && L.pat(rr, dd, idx, a)) || (rr > .9 && L.tip ? L.tip : vein && Math.abs(dd) < .07 && rr > .18 && rr < .85 ? pv : rr < .26 ? pb : rr > .76 ? pt : L.pal);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const r0 = u[0] * ca + v[0] * sa, r1 = u[1] * ca + v[1] * sa, r2 = u[2] * ca + v[2] * sa, t0 = v[0] * ca - u[0] * sa, t1 = v[1] * ca - u[1] * sa, t2 = v[2] * ca - u[2] * sa;
+      splat(C[0] + r0 * rho + n[0] * h, C[1] + r1 * rho + n[1] * h, C[2] + r2 * rho + n[2] * h,
+        n[0] - r0 * dhr - t0 * dht, n[1] - r1 * dhr - t1 * dht, n[2] - r2 * dhr - t2 * dht, tn(hex), back);
+    }
+  });
+  curId = base + 255;
+  if (cen) centers(C, n, u, v, R, cen, rot0);
+}
+
+// göbekler: tohumlu disk, borazan (nergis), ya da başçıklı erkek organlar
+function centers(C, n, u, v, R, list, rot) {
+  for (const c of list) {
+    const z0 = (c.z || 0) * R;
+    if (c.type === 'disc') {
+      const cr = c.r * R, hh = (c.h ?? .15) * R, st = Math.max(.24, cr / 5) * ST;
+      for (let ly = -cr; ly <= cr; ly += st) for (let lx = -cr; lx <= cr; lx += st) {
+        const rho = Math.hypot(lx, ly);
+        if (rho > cr) continue;
+        const q = rho / cr, a = Math.atan2(ly, lx), h = z0 + hh * (1 - q * q), dr = -2 * hh * q / cr;
+        const ca = Math.cos(a), sa = Math.sin(a), r = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
+        const hex = c.pal2 && Math.sin(rho * 6 + a * 5) > .2 ? c.pal2 : c.pal;
+        splat(C[0] + r[0] * rho + n[0] * h, C[1] + r[1] * rho + n[1] * h, C[2] + r[2] * rho + n[2] * h, n[0] - r[0] * dr, n[1] - r[1] * dr, n[2] - r[2] * dr, tn(hex), bk(hex), null, .2);
+      }
+    } else if (c.type === 'trumpet') {
+      const r0 = c.r * R, L = c.len * R;
+      for (let t = 0; t <= 1; t += Math.min(.25, .3 * ST / L)) {
+        const rad = r0 * (1 + .45 * t * t);
+        for (let a = 0; a < 2 * PI; a += .35 * ST / rad) {
+          const ca = Math.cos(a), sa = Math.sin(a), r = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
+          const p = add(add(C, n, z0 + t * L), r, rad * (1 + .1 * Math.sin(a * 12) * t * t)), nm = add(r, n, -.4 * t);
+          splat(p[0], p[1], p[2], nm[0], nm[1], nm[2], tn(t > .85 && c.rim ? c.rim : c.pal), bk(c.pal), null, .1);
+        }
+      }
+    } else if (c.type === 'stamens') {
+      for (let i = 0; i < c.count; i++) {
+        const a = rot + i * 2 * PI / c.count + Math.sin(i * 7.3) * .3, ca = Math.cos(a), sa = Math.sin(a), r = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
+        const d = norm(add(n.map(x => x * (c.up ?? 1)), r, c.spread)), L = c.len * R * (.85 + .3 * Math.abs(Math.sin(i * 3.1))), p0 = add(C, n, z0);
+        for (let s = 0; s <= 1; s += Math.min(.25, .4 / L)) lineSplat(add(p0, d, L * s), d, r, tn(c.pal));
+        const tip = add(p0, d, L);
+        splat(tip[0], tip[1], tip[2], d[0], d[1], d[2], tn(c.anther), bk(c.anther), 'o', .3);
+      }
+    }
+  }
+}
+
+// yaprak: oval, şerit, kalp; kenar tırtığı ve sarkma ayarlı, orta damar açık renk
+function leaflet(b, d, L, Wd, hex, shape = 'oval', droop = .6, serr = 0) {
+  const s = norm(cross(d, Math.abs(d[1]) > .97 ? [1, 0, 0] : [0, 1, 0])), m = cross(s, d), P = tn(hex), Bk = bk(hex), mid = tn(mix(hex, '#ffffff', .35));
+  const su = Math.max(.015, .3 * ST / L), sw = Math.min(.25, .4 * ST / Wd);
+  curId = ++idSeq * 256;
+  for (let u = 0; u <= 1; u += su) {
+    const wid = Wd * (shape === 'strap' ? Math.min(1, u * 8) * (u < .75 ? 1 : Math.sqrt(Math.max(0, 1 - ((u - .75) / .25) ** 2)))
+      : shape === 'heart' ? Math.sin(PI * u ** .6) : Math.sin(PI * u ** .85)) * (1 + serr * Math.sin(u * 40));
+    for (let w = -1; w <= 1; w += sw) {
+      const ww = wid * w, lift = Math.abs(ww) * .3 - u * u * droop * L * .12, sg = Math.sign(w) * .35;
+      splat(b[0] + d[0] * L * u + s[0] * ww + m[0] * lift, b[1] + d[1] * L * u + s[1] * ww + m[1] * lift, b[2] + d[2] * L * u + s[2] * ww + m[2] * lift,
+        m[0] - s[0] * sg, m[1] - s[1] * sg, m[2] - s[2] * sg, Math.abs(w) < sw * .6 ? mid : P, Bk);
+    }
+  }
+}
+// yeşillikler
+function okaliptus(C, d, len, ph, z = 1) {
+  const S = tn('#6b8f7d');
+  for (let s = 0; s <= 1; s += .02) lineSplat(add(C, d, len * s), d, [1, 0, 0], S);
+  const [u, v] = basis(d);
+  for (let j = 0; j < 9; j++) {
+    const s = .08 + j * .105, p = add(C, d, len * s), sz = 2.4 * z * (1 - s * .55), a = j * 1.15 + ph;
+    for (const sg of [-1, 1]) leaflet(p, norm(add(add(u.map(x => x * Math.cos(a) * sg), v, Math.sin(a) * sg), d, .25)), sz * 1.6, sz * .8, '#8fb3a0', 'oval', .2);
+  }
+}
+function fern(C, d, len) {
+  const P = tn('#3f8a4a'), side = basis(d)[0];
+  for (let s = 0; s <= 1; s += .02) {
+    const p = add(add(C, d, len * s), [0, -s * s * len * .25, 0]), tg = norm(add(d, [0, -s * .5, 0]));
+    lineSplat(p, tg, side, P);
+    if (s < .06 || Math.round(s * 50) % 2) continue;
+    const ll = 5.5 * Math.sin(PI * Math.min(1, s * 1.05)) + .6;
+    for (const sg of [-1, 1]) { const dd = norm(add(tg.map(x => x * .45), side, sg)); for (let w = .15; w <= 1; w += .15) lineSplat(add(add(p, dd, ll * w), [0, -w * w * .8, 0]), dd, [0, 1, 0], P); }
+  }
+}
+function gypso(C, d, F, t) {
+  const top = add(C, d, 12), S = tn('#4f8a5c');
+  seg(C, top, S);
+  for (let j = 0; j < 6; j++) {
+    const from = add(C, d, 5 + j * 1.3), to = add(from, [(F.rv[j] - .5) * 8, 2 + F.rv[j + 6] * 4, (F.rv[j + 12] - .5) * 8]);
+    seg(from, to, S);
+    for (let m = 0; m < 5; m++) {
+      const p = add(to, [(F.rv[m + j] - .5) * 2.4, (F.rv[m + j + 20] - .5) * 2.4, (F.rv[m + j + 30] - .5) * 2.4]), vv = Math.sin(t * 2 + m + j);
+      splat(p[0], p[1], p[2], 0, 1, 0, tn('#f1f3f5'), null, vv > .5 ? '*' : vv > -.4 ? 'o' : '.', .4);
+    }
+  }
+}
+
+// ---------- zambak ----------
+// pal: yaprak, uç, damar
+const LILY = { R: 8.5, pals: [['#f8f9fa', '#ffffff', '#d3e2c4']], draw(F, C, n) {
+  const [P, T, V] = F.pal;
+  const pat = (rr, dd) => rr > .25 && rr < .7 && Math.sin(rr * 31) * Math.sin(dd * 17) > .75 || Math.abs(dd) < .1 && rr < .8 ? V : null;
+  bloom(C, n, F.R, [{ k: 3, shape: 'point', w: .8, cup: 1.1, flare: 1.05, curl: .3, pal: P, tip: T, pat }, { k: 3, rot: PI / 3, r: .95, shape: 'point', w: .8, cup: 1.1, flare: 1.05, curl: .3, pal: P, tip: T, pat }],
+    [{ type: 'stamens', count: 6, len: 1.05, up: 1, spread: .55, pal: '#c5e3a5', anther: '#8a3b12' }, { type: 'stamens', count: 1, len: 1.15, up: 1, spread: 0, pal: '#d8f5a2', anther: '#c5e3a5' }], F.r);
+} };
+
+// bukete eklenen yeşillikler
+const FILLERS = [
+  { draw: (F, C, n) => okaliptus(C, n, 18, F.r) },
+  { draw: (F, C, n) => fern(C, n, 22) },
+  { draw: (F, C, n, t) => gypso(C, n, F, t) },
+];
+
+// ---------- buket düzeni ve uçuş ----------
+const B = [0, -22, 0]; // bağlama noktası
+function slotFor(i, N, filler) {
+  const am = Math.min(.62, .12 + .11 * Math.sqrt(N));
+  let th, al, L;
+  if (filler) { th = i * 2.4 + .9; al = Math.min(am + .1, .55); L = 44; }
+  else { const s = N === 1 ? 0 : Math.sqrt((i + .5) / N); th = i * GOLD + .7; al = .03 + am * s; L = 52 + 9 * (1 - s) + (i * 37 % 7) - 3; }
+  const dir = [Math.sin(al) * Math.cos(th), Math.cos(al), Math.sin(al) * Math.sin(th)];
+  // yüz dikeyden 45-65° dışa yatık: tam yukarı bakan çiçek yandan ince görünür; buket döndükçe yüzler sırayla kameraya gelir
+  const be = .8 + al * .5, ph = al > .1 ? th : i * 2.1 + 1;
+  return { C: add(B, dir, L), n: [Math.sin(be) * Math.cos(ph), Math.cos(be), Math.sin(be) * Math.sin(ph)], dir, big: N <= 2 ? 1.7 : N <= 5 ? 1.5 : N <= 9 ? 1.35 : N <= 14 ? 1.2 : 1.1 };
+}
+function makeFlower(key, sp) {
+  const r = mkRnd(hashStr(key)), rv = Array.from({ length: 48 }, r);
+  const k = 5 + Math.floor(rv[8] * 3);
+  return { key, sp, rv, pal: sp.pals[Math.floor(rv[0] * sp.pals.length)], R0: sp.R * (.88 + rv[1] * .24), rot: rv[2] * 2 * PI, o: .35 + rv[3] * .65,
+    lens: rv.slice(20, 20 + k).map(x => .82 + x * .3), tight: 2 + rv[9] * 1.2, lens22: Array.from({ length: 22 }, (_, j) => .86 + rv[(j + 7) % 48] * .18),
+    e: 0, s0: add(B, [(rv[4] - .5) * 2, (rv[6] - .5) * 2, (rv[7] - .5) * 2]) };
+}
+// ortadaki buket: 18 zambak, aralarında 6 yeşillik; sırayla uçarak gelir
+let flowers = Array.from({ length: 24 }, (_, i) => {
+  const g = i - 18, sp = g < 0 ? LILY : { ...FILLERS[g % 3], R: 5, pals: ['#4f8a5c'], bare: true };
+  return Object.assign(makeFlower(g < 0 ? 'zambak' + i : '_' + g, sp), { e: -i * .12, slot: slotFor(g < 0 ? i : g, 18, g >= 0) });
+});
+const ease = e => e < .5 ? 4 * e * e * e : 1 - (-2 * e + 2) ** 3 / 2;
+
+function stemLeaves(F, s0, ctrl, end) {
+  if (F.sp.bare) return;
+  [.35, .6].forEach((s, j) => {
+    const p = quad(s0, ctrl, end, s), tg = norm(quadD(s0, ctrl, end, s));
+    const out = norm([p[0] + (F.rv[30 + j] - .5) * 8 || .3, 0, p[2] + (F.rv[32 + j] - .5) * 8 || .3]);
+    leaflet(p, norm(add(tg.map(x => x * .5), out, .9)), 7, 2.6, '#2f7d44', 'oval', .6, .06);
+  });
+}
+
+function drawBouquet(t, dt) {
+  const S = [0, -90, 45]; // çiçekler buradan uçarak gelir
+  for (const F of flowers) {
+    F.e += dt * .9;
+    const e = ease(Math.max(0, Math.min(1, F.e)));
+    if (e <= 0) continue;
+    const { C: C1, n, dir, big } = F.slot, C = add(lerp(S, C1, e), [0, Math.sin(PI * e) * 16, 0]);
+    F.R = F.R0 * big * (.25 + .75 * e); F.r = F.rot + (1 - e) * 8;
+    const s0 = lerp(add(S, [0, -12, 0]), F.s0, e), end = add(C, n, -F.R * .3), ctrl = add(lerp(s0, end, .5), [dir[0] * 3, 0, dir[2] * 3]);
+    const SC = tn('#3f7d4e');
+    curId = ++idSeq * 256;
+    for (let s = 0; s <= 1; s += .01) lineSplat(quad(s0, ctrl, end, s), quadD(s0, ctrl, end, s), norm([dir[0] + .01, 0, dir[2]]), SC);
+    if (e > .6) stemLeaves(F, s0, ctrl, end);
+    if (e > .97) { // bağın altında: aynı yönde aşağı uzar, kesik uçla biter
+      const dn = norm(quadD(s0, ctrl, end, 0)), cut = add(s0, dn, -(s0[1] + 64) / Math.max(dn[1], .4));
+      seg(s0, cut, SC);
+      splat(cut[0], cut[1], cut[2], 0, -1, 0, tn('#a3c49a'), null, 'o', .3);
+    }
+    amb = .27;
+    F.sp.draw(F, C, n, t);
+    amb = .15;
+  }
+}
+
+// ---------- ortadaki buketin arkasından çevreye yayılan küçük beyaz zambak buketleri ----------
+// [x, y] yatay ekran, [x, y] dikey ekran (yüzde)
+const sides = [[11, 27, 17, 18], [89, 27, 83, 18], [28, 60, 14, 88], [72, 60, 86, 88], [10, 75, 7, 62], [90, 75, 93, 62]].map(([x, y, px, py], b) => {
+  const el = document.createElement('pre');
+  el.className = 'side'; el.ariaHidden = 'true';
+  for (const [k, v] of Object.entries({ x, y, px, py })) el.style.setProperty('--' + k, v + '%');
+  document.body.append(el);
+  return { el, ph: b * 1.9, flowers: Array.from({ length: 9 }, (_, i) => Object.assign(makeFlower('yan' + b + '-' + i, LILY), { e: 1, slot: slotFor(i, 9, false) })) };
+});
+let sideT = 0, turn = 0;
+function drawSides(t, dt) {
+  sideT += dt;
+  const on = sideT > 2.6; // önce ortadaki buket toplansın
+  sides.forEach((S, i) => S.el.classList.toggle('on', on && sideT > 2.6 + i * .15));
+  if (sideT < 2) return;
+  const keep = flowers;
+  view(76, 62, 38, 31, .64);
+  // karede tek buket yenilenir: yavaş dönüşte fark edilmez, kare süresi artmaz
+  const S = sides[turn++ % sides.length];
+  clear(); aim(t * .33 + S.ph, t);
+  flowers = S.flowers; drawBouquet(t, 0);
+  amb = .3; curId = ++idSeq * 256; tie(t + S.ph); curId = 0; amb = .15;
+  outline(); S.el.innerHTML = toHtml();
+  flowers = keep; mainView();
+}
+
+// ---------- bağ ve kelebek ----------
+const JUTE = tn('#a8834f'), LINEN = tn('#e6ddc9'), LINEND = bk('#e6ddc9');
+function tie(t) { // jüt ip sargısı, önde keten fiyonk, sallanan kuyruklar
+  for (let a = 0; a < 2 * PI * 7; a += .06) {
+    const y = B[1] - 3.5 + a / (2 * PI), c = Math.cos(a), s = Math.sin(a);
+    for (const dy of [-.3, 0, .3]) splat(4.2 * c, y + dy, 4.2 * s, c, dy, s, JUTE, JUTE);
+  }
+  const yb = B[1] + .5, rb = 4.8;
+  for (const side of [-1, 1]) {
+    for (let a = 0; a < 2 * PI; a += .06) for (let q = .5; q <= 1; q += .12) {
+      const ca = Math.cos(a), sa = Math.sin(a);
+      splat(side * (4 + 3.8 * q * ca), yb + 2.6 * q * sa + .8, rb + .6 + 1.3 * q * (1 + ca) / 2, side * .5 * ca, .5 * sa, 1, LINEN, LINEND);
+    }
+    const sw = Math.sin(t * 1.3 + side * 1.7) * 1.6;
+    for (let s = 0; s <= 1; s += .03) for (let w = -1; w <= 1; w += .34)
+      splat(side * (1 + s * 3.5) + w * .8 + Math.sin(s * 5 + t) * .6, yb - s * 18, rb + .8 + sw * s, side * .3, 0, 1, LINEN, LINEND);
+  }
+  for (let a = 0; a < 2 * PI; a += .2) for (let q = 0; q <= 1; q += .34)
+    splat(1.3 * q * Math.cos(a), yb + .8 + 1.3 * q * Math.sin(a), rb + 2, q * Math.cos(a) * .6, q * Math.sin(a) * .6, 1, LINEN, LINEND, null, .5);
+}
+function butterfly(t) { // buketin çevresinde dolanır, kanatlarını çırpar
+  const ps = -t * .5, c = [36 * Math.cos(ps), 46 + 7 * Math.sin(t * 1.3), 36 * Math.sin(ps)];
+  const b = norm([Math.sin(ps), .2 * Math.cos(t * 1.3), -Math.cos(ps)]), up = [0, 1, 0], side = norm(cross(b, up)), fl = .95 * Math.sin(t * 13);
+  const WING = tn('#f2df6b'), WINGB = bk('#f2df6b'), SPOT = tn('#ff9f43');
+  for (const sg of [-1, 1]) {
+    const wd = [side[0] * sg * Math.cos(fl), side[1] * sg * Math.cos(fl) + Math.sin(fl), side[2] * sg * Math.cos(fl)], nrm = cross(b, wd);
+    for (let th = .1; th < PI; th += .1) for (let q = .15; q <= 1; q += .12) {
+      const len = (th < PI / 2 ? 3.6 : 2.6) * (1 - .25 * Math.abs(Math.cos(th * 2))), lx = Math.cos(th) * len * q, ly = Math.sin(th) * len * q;
+      splat(c[0] + b[0] * lx + wd[0] * ly, c[1] + b[1] * lx + wd[1] * ly, c[2] + b[2] * lx + wd[2] * ly, nrm[0], nrm[1], nrm[2], th > .6 && th < 1.2 && q > .45 && q < .7 ? SPOT : WING, WINGB);
+    }
+  }
+  for (let s = -1.4; s <= 1.4; s += .2) splat(c[0] + b[0] * s, c[1] + b[1] * s, c[2] + b[2] * s, 0, 1, 0, tn('#3d382b'), null, null, .3);
+}
+
+const stars = Array.from({ length: 55 }, () => [Math.floor(rnd() * W), Math.floor(rnd() * H), rnd() * 6]);
+const fall = Array.from({ length: 12 }, () => [8 + rnd() * 134, rnd() * 96, .4 + rnd() * .6]);
+let lastT = 0;
+function clear() {
+  ch = new Array(W * H).fill(' '); col = new Array(W * H).fill(''); zb = new Float32Array(W * H).fill(-Infinity);
+  idb = new Int32Array(W * H); dkb = new Array(W * H); idSeq = 0; curId = 0;
+}
+function aim(T, t) {
+  const tilt = .34 + .1 * Math.sin(t * .37);
+  cT = Math.cos(T); sT = Math.sin(T); cA = Math.cos(tilt); sA = Math.sin(tilt);
+}
+// üst üste binen yaprakların önde kalanının kenarı koyulaşır: her yaprak ayrı seçilir
+function outline() {
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x, id = idb[i];
+    if (!id) continue;
+    const z = zb[i] - .6;
+    for (const j of [i - 1, i + 1, i - W, i + W]) if (idb[j] && idb[j] !== id && zb[j] < z) { col[i] = dkb[i]; break; }
+  }
+}
+function toHtml() {
+  let html = '';
+  for (let y = 0; y < H; y++) {
+    let run = '', cur = null;
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (col[i] !== cur) { if (run) html += cur ? `<span style="color:${cur}">${run}</span>` : run; run = ''; cur = col[i]; }
+      run += ch[i];
+    }
+    html += (cur ? `<span style="color:${cur}">${run}</span>` : run) + '\n';
+  }
+  return html;
+}
+function frame(t) {
+  const dt = Math.max(0, Math.min(.1, t - lastT)); lastT = t;
+  clear(); aim(t * .33, t);
+
+  amb = .15;
+  drawBouquet(t, dt);
+  amb = .3; curId = ++idSeq * 256; tie(t); curId = ++idSeq * 256; butterfly(t); curId = 0; amb = .15;
+
+  outline();
+  // arka plan: yıldızlar ve süzülen minik çiçekler (yalnız boş hücrelere)
+  for (const [x, y, ph] of stars) { const v = Math.sin(t * 1.5 + ph), i = y * W + x; if (v > -.2 && zb[i] === -Infinity) { ch[i] = v > .85 ? '*' : v > .4 ? '+' : '.'; col[i] = v > .6 ? '#8b88a8' : '#34324a'; } }
+  fall.forEach(([x0, off, sp], i) => {
+    const y = Math.round((t * sp * 3 + off) % 98 + 3), x = Math.round(x0 + Math.sin(t * .9 + i) * 4), j = y * W + x;
+    if (x >= 0 && x < W && y < H && zb[j] === -Infinity) { ch[j] = '.o*o'[Math.floor(t * 3 + i) & 3]; col[j] = i & 1 ? '#ffffff' : '#d9d6ea'; }
+  });
+
+  art.innerHTML = toHtml();
+  drawSides(t, dt);
+}
+
+// ponytail: "hareketi azalt" açık olsa da canlandırılıyor (sayfanın tek amacı bu); sadece yavaşlatılıyor
+const pace = matchMedia('(prefers-reduced-motion: reduce)').matches ? .5 : 1;
+let last = -1e9;
+(function loop(now) { if (now - last > 40) { frame(now / 1000 * pace); last = now; } requestAnimationFrame(loop); })(0);
+</script>
+</body>
+</html>
